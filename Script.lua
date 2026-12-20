@@ -78,7 +78,7 @@ local S = {
 	-- esp
 	ESP = true, Wallhack = true, Chams = true, Outline = true, ChamFill = 40, Boxes = true, Names = true,
 	Health = true, HealthBar = true, Distance = true, Tool = false, Tracers = false, TracerFrom = "Bottom",
-	MaxDist = 2000, EspColor = "Team",
+	MaxDist = 800, MaxPlayers = 6, EspColor = "Team",
 	-- aim
 	Aim = true, AimMode = "Button", AimPart = "Smart", Priority = "Crosshair", AimFOV = 160, AimDist = 800,
 	Strength = 40, Style = "Smooth", MaxSpeed = 360, React = 0, Jitter = 0, Deadzone = 0.3,
@@ -88,9 +88,9 @@ local S = {
 	-- legit (auto preset)
 	Legit = true, LegitLevel = "Balanced",
 	-- silent
-	Silent = false, SilentFOV = 250, HitChance = 100, SilentPart = "Closest", SilentWall = false,
-	-- visuals
-	Fullbright = false, NoFog = false, CustomFOV = false, FOV = 90,
+	Silent = false, MouseHook = false, SilentFOV = 250, HitChance = 100, SilentPart = "Closest", SilentWall = false,
+	-- visuals / performance
+	Fullbright = false, NoFog = false, CustomFOV = false, FOV = 90, FPSBoost = true, AutoPerf = true,
 	Crosshair = false, XSize = 8, XGap = 4, XColor = "White", HUD = true,
 	-- ui
 	UIScale = autoScale(),
@@ -141,7 +141,7 @@ en = {
 	s_legit = "Legit mode", s_silent = "Silent aim", s_esp = "Player ESP", s_look = "Appearance",
 	s_world = "World", s_overlay = "Overlay", s_interface = "Interface", s_language = "Language",
 	s_system = "System", s_live = "Live", s_files = "Storage: files", s_mem = "Storage: memory only",
-	s_session = "Session", s_human = "Human behavior",
+	s_session = "Session", s_human = "Human behavior", s_perf = "Performance",
 	aim = "Aimbot", d_aim = "Master switch for the camera lock.",
 	mode = "Mode", d_mode = "Button: tap AIM. Always: lock in the ring. Press: assist while you fire or use an ability.",
 	part = "Target part", d_part = "Smart: mixes head and body, then the nearest part.",
@@ -167,19 +167,24 @@ en = {
 	legit_auto = "Legit mode manages aim, silent and ESP style settings automatically.",
 	legit_eff = "Effective: FOV %d | strength %d%% | speed %d | delay %d ms",
 	silent = "Silent aim", d_silent = "Redirects shots without moving the camera.",
+	mousehook = "Mouse hook", d_mousehook = "Also redirects Mouse.Hit. Costs FPS, leave off unless shots do not follow.",
 	sil_fov = "Silent FOV", sil_hit = "Hit chance",
 	sil_ok = "Hooks install the first time you enable it.",
 	sil_no = "Hooks are not available in this executor.",
 	sil_legit = "Disabled while legit mode is on.",
 	esp = "ESP", d_esp = "Master switch for all player visuals.",
+	maxp = "Max players drawn", d_maxp = "Only the nearest players get visuals. Lower is faster.",
 	wh = "Wallhack (WH)", d_wh = "Draw through walls. Also on the WH button.",
-	chams = "Chams", d_chams = "Glowing body fill.",
+	chams = "Chams", d_chams = "Glowing body fill. Costs more the closer the enemy is.",
 	outline = "Outline", fill = "Fill strength",
 	boxes = "Boxes", names = "Names", hptext = "Health text", hpbar = "Health bar",
 	distance = "Distance", tool = "Held item",
 	tracers = "Tracers", d_tracers = "Lines from the screen to each enemy.",
 	tfrom = "Tracer origin", color = "Color", range = "Range",
 	fullbright = "Fullbright", nofog = "No fog", cfov = "Custom FOV", fovval = "Field of view",
+	fpsboost = "FPS boost", d_fpsboost = "Shadows and post effects off, lower quality level, no terrain decoration.",
+	autoperf = "Auto performance", d_autoperf = "Lowers ESP detail by itself when FPS drops.",
+	tier = "Performance tier", fps_lbl = "FPS",
 	cross = "Crosshair", d_cross = "Draws a crosshair in the middle of the screen.",
 	xsize = "Size", xgap = "Gap", xcolor = "Crosshair color",
 	hud = "Stats HUD", d_hud = "Shows FPS, ping and the legit level.",
@@ -194,7 +199,7 @@ en = {
 	m_saved = "Saved slot %s", m_saved_mem = "Saved slot %s (memory only)", m_loaded = "Loaded slot %s",
 	m_empty = "Slot %s is empty", m_corrupt = "Slot %s is corrupt", m_reset = "Reset to defaults", m_ready = "Ready",
 	f_status = "enemies %d | in FOV %d | blocked %d | %s%s", f_idle = "idle",
-	f_lock = "lock %s > %s", f_silent = " | silent %s", f_error = "error in '%s' - see console",
+	f_lock = "lock %s > %s", f_silent = " | silent %s", f_perf = " | perf %d", f_error = "error in '%s' - see console",
 	f_paused_budget = "assist paused: daily limit reached", f_paused_rest = "assist paused: resting (%d min left)",
 	w_budget = "Daily limit almost reached",
 	h_fmt = "FPS %d | Ping %d ms | %s", h_legit = "Legit: %s", h_off = "Legit off",
@@ -216,7 +221,7 @@ tr = {
 	s_legit = "Legit modu", s_silent = "Sessiz nişan", s_esp = "Oyuncu ESP", s_look = "Görünüm",
 	s_world = "Dünya", s_overlay = "Ekran katmanı", s_interface = "Arayüz", s_language = "Dil",
 	s_system = "Sistem", s_live = "Canlı", s_files = "Depolama: dosya", s_mem = "Depolama: yalnızca bellek",
-	s_session = "Oturum", s_human = "İnsan davranışı",
+	s_session = "Oturum", s_human = "İnsan davranışı", s_perf = "Performans",
 	aim = "Nişan botu", d_aim = "Kamera kilidinin ana şalteri.",
 	mode = "Mod", d_mode = "Düğme: AIM'e dokun. Sürekli: halkada kilitler. Basılı: ateş ederken veya yetenek kullanırken yardım eder.",
 	part = "Hedef bölge", d_part = "Akıllı: kafa ve gövdeyi karıştırır, sonra en yakın parça.",
@@ -242,19 +247,24 @@ tr = {
 	legit_auto = "Legit modu nişan, sessiz nişan ve ESP stil ayarlarını otomatik yönetir.",
 	legit_eff = "Etkin: alan %d | güç %d%% | hız %d | gecikme %d ms",
 	silent = "Sessiz nişan", d_silent = "Kamerayı oynatmadan atışları yönlendirir.",
+	mousehook = "Fare kancası", d_mousehook = "Mouse.Hit'i de yönlendirir. FPS düşürür, atışlar takip etmezse açın.",
 	sil_fov = "Sessiz alan", sil_hit = "Vuruş şansı",
 	sil_ok = "Kancalar ilk açışınızda kurulur.",
 	sil_no = "Bu executor'da kancalar yok.",
 	sil_legit = "Legit modu açıkken devre dışı.",
 	esp = "ESP", d_esp = "Tüm oyuncu görsellerinin ana şalteri.",
+	maxp = "Çizilecek maks. oyuncu", d_maxp = "Yalnızca en yakın oyunculara görsel çizilir. Düşük değer daha hızlıdır.",
 	wh = "Duvar arkası görüş (WH)", d_wh = "Duvarların arkasını gösterir. WH düğmesiyle de açılır.",
-	chams = "Chams", d_chams = "Parlayan vücut dolgusu.",
+	chams = "Chams", d_chams = "Parlayan vücut dolgusu. Düşman yaklaştıkça daha pahalıdır.",
 	outline = "Kontur", fill = "Dolgu gücü",
 	boxes = "Kutular", names = "Adlar", hptext = "Can yazısı", hpbar = "Can çubuğu",
 	distance = "Mesafe", tool = "Tutulan eşya",
 	tracers = "Hedef çizgileri", d_tracers = "Ekrandan her düşmana çizgi çeker.",
 	tfrom = "Çizgi başlangıcı", color = "Renk", range = "Menzil",
 	fullbright = "Tam aydınlık", nofog = "Sis yok", cfov = "Özel görüş açısı", fovval = "Görüş açısı",
+	fpsboost = "FPS artırıcı", d_fpsboost = "Gölge ve ekran efektleri kapalı, düşük kalite, arazi süsü yok.",
+	autoperf = "Otomatik performans", d_autoperf = "FPS düşünce ESP detayını kendiliğinden azaltır.",
+	tier = "Performans seviyesi", fps_lbl = "FPS",
 	cross = "Artı imleç", d_cross = "Ekranın ortasına bir artı imleç çizer.",
 	xsize = "Boyut", xgap = "Boşluk", xcolor = "Artı rengi",
 	hud = "Durum paneli", d_hud = "FPS, ping ve legit seviyesini gösterir.",
@@ -269,7 +279,7 @@ tr = {
 	m_saved = "Yuva %s kaydedildi", m_saved_mem = "Yuva %s kaydedildi (yalnızca bellek)", m_loaded = "Yuva %s yüklendi",
 	m_empty = "Yuva %s boş", m_corrupt = "Yuva %s bozuk", m_reset = "Varsayılanlara döndürüldü", m_ready = "Hazır",
 	f_status = "düşman %d | alanda %d | engelli %d | %s%s", f_idle = "boşta",
-	f_lock = "kilit %s > %s", f_silent = " | sessiz %s", f_error = "'%s' bölümünde hata - konsola bakın",
+	f_lock = "kilit %s > %s", f_silent = " | sessiz %s", f_perf = " | perf %d", f_error = "'%s' bölümünde hata - konsola bakın",
 	f_paused_budget = "yardım duraklatıldı: günlük sınır doldu", f_paused_rest = "yardım duraklatıldı: moladasınız (%d dk kaldı)",
 	w_budget = "Günlük sınıra yaklaşıldı",
 	h_fmt = "FPS %d | Ping %d ms | %s", h_legit = "Legit: %s", h_off = "Legit kapalı",
@@ -311,7 +321,7 @@ local rt = {locked = false, current = nil, curPart = nil, rmb = false, tracked =
 	dbg = {n = 0, fov = 0, wall = 0}, silentPart = nil, silentPos = nil, rolled = true, rollAt = 0,
 	sOb = nil, sLast = 0, lockAt = 0, seed = 0, useHead = true, err = Vector3.zero, errTarget = Vector3.zero,
 	errAt = 0, holdStart = 0, holdLen = 3, coolUntil = 0, lastUse = 0, cont = 0, restUntil = 0,
-	pause = nil, warned = false, effAt = 0}
+	pause = nil, warned = false, effAt = 0, tier = 0, fps = 60, low = 0, high = 0}
 local conns, objs = {}, {}
 local function bind(sig, fn) local c = sig:Connect(fn); table.insert(conns, c); return c end
 
@@ -328,10 +338,10 @@ local function stage(name, fn)
 	return ok
 end
 
--- time slicing: keeps heavy builds from freezing the client
+-- time slicing: short slices so a tablet never misses several frames in a row
 local lastYield = os.clock()
 local function ts()
-	if os.clock() - lastYield > 0.012 then
+	if os.clock() - lastYield > 0.004 then
 		task.wait()
 		lastYield = os.clock()
 	end
@@ -383,13 +393,17 @@ do
 	st.Color = Color3.new(1, 1, 1); st.Thickness = 1.5; st.Transparency = 0.35
 end
 
+-- flat overlay layer for boxes / names / bars / tracers (created before the menu so the menu stays on top)
+local overlay = Instance.new("Frame")
+overlay.Name = rname(8); overlay.BackgroundTransparency = 1; overlay.BorderSizePixel = 0
+overlay.Size = UDim2.fromScale(1, 1); overlay.Active = false; overlay.Parent = gui
+
 -- ===== first-run language picker =====
 if not LANG then
 	local done
 	local card = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(320, 170), BackgroundColor3 = TH.bg}, gui)
 	corner(card, 12)
-	new("UIStroke", {Color = Color3.fromRGB(60, 64, 84), Thickness = 1}, card)
 	new("UIScale", {Scale = S.UIScale}, card)
 	new("TextLabel", {BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 24),
 		Text = "Select language / Dil seçin", TextColor3 = TH.text, Font = Enum.Font.GothamBold, TextSize = 15}, card)
@@ -449,19 +463,121 @@ local function espColor(p)
 	return PALETTE[S.EspColor] or Color3.fromRGB(255, 70, 70)
 end
 
-local function clear(p)
-	local o = objs[p]
-	if o then
-		for _, k in ipairs({"hl", "box", "tag", "tr"}) do pcall(function() o[k]:Destroy() end) end
-		objs[p] = nil
+-- ===== raycast helpers (filter set once, not per ray) =====
+local rp = RaycastParams.new()
+rp.FilterType = Enum.RaycastFilterType.Exclude
+rp.RespectCanCollide = true
+local rpChar
+local function syncRP()
+	local c = LP.Character
+	if c ~= rpChar then rpChar = c; rp.FilterDescendantsInstances = c and {c} or {} end
+end
+local fc = {pos = Vector3.zero, half = Vector2.zero, now = 0}
+local function los(part, char)
+	local hit = workspace:Raycast(fc.pos, part.Position - fc.pos, rp)
+	return not hit or hit.Instance:IsDescendantOf(char)
+end
+
+-- ===== effect slot pool (reused, never created/destroyed per player) =====
+local slots, MAXSLOTS = {}, 12
+local function makeSlot()
+	local s = {}
+	local hl = Instance.new("Highlight")
+	hl.FillTransparency = 0.6; hl.OutlineTransparency = 0; hl.Enabled = false; hl.Parent = espFolder
+	s.hl = hl
+	s.edges = {}
+	for i = 1, 4 do
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0; f.Visible = false; f.Parent = overlay
+		s.edges[i] = f
+	end
+	local bb = Instance.new("Frame")
+	bb.BackgroundColor3 = Color3.new(0, 0, 0); bb.BorderSizePixel = 0; bb.Visible = false; bb.Parent = overlay
+	local bar = Instance.new("Frame")
+	bar.AnchorPoint = Vector2.new(0, 1); bar.Position = UDim2.fromScale(0, 1); bar.Size = UDim2.fromScale(1, 1)
+	bar.BorderSizePixel = 0; bar.BackgroundColor3 = Color3.fromRGB(60, 255, 90); bar.Parent = bb
+	s.barBack, s.bar = bb, bar
+	local tag = Instance.new("TextLabel")
+	tag.AnchorPoint = Vector2.new(0.5, 1); tag.Size = UDim2.fromOffset(240, 14); tag.BackgroundTransparency = 1
+	tag.Font = Enum.Font.GothamBold; tag.TextSize = 12; tag.TextStrokeTransparency = 0.4
+	tag.TextColor3 = Color3.new(1, 1, 1); tag.Text = ""; tag.Visible = false; tag.Parent = overlay
+	s.tag = tag
+	local tr = Instance.new("Frame")
+	tr.AnchorPoint = Vector2.new(0.5, 0.5); tr.BorderSizePixel = 0; tr.Visible = false; tr.Parent = overlay
+	s.tr = tr
+	return s
+end
+
+local function hideSlot(s)
+	if s.shown == false then return end
+	s.shown = false
+	for i = 1, 4 do s.edges[i].Visible = false end
+	s.barBack.Visible = false; s.tag.Visible = false; s.tr.Visible = false
+	s.boxOn, s.barOn, s.tagOn, s.trOn, s.fl = nil, nil, nil, nil, nil
+end
+
+local function release(o)
+	local s = o.slot
+	if s then
+		s.used = nil
+		s.hl.Enabled = false; s.hl.Adornee = nil
+		hideSlot(s)
+		o.slot = nil
 	end
 end
 
+local function claim(o)
+	for _, s in ipairs(slots) do
+		if not s.used then s.used = o; o.slot = s; return end
+	end
+	if #slots < MAXSLOTS then
+		local s = makeSlot()
+		s.used = o; o.slot = s
+		table.insert(slots, s)
+	end
+end
+
+local function clear(p)
+	local o = objs[p]
+	if o then release(o); objs[p] = nil end
+end
+
+-- ===== world helpers =====
 local orig = {}
 for _, k in ipairs({"Brightness", "ClockTime", "GlobalShadows", "Ambient", "OutdoorAmbient", "FogEnd", "FogStart"}) do
 	orig[k] = Lighting[k]
 end
-local function restoreLighting() for k, v in pairs(orig) do pcall(function() Lighting[k] = v end) end end
+local boost = {on = false, saved = nil}
+local function restoreLighting()
+	for k, v in pairs(orig) do pcall(function() Lighting[k] = v end) end
+	if boost.on then pcall(function() Lighting.GlobalShadows = false end) end
+end
+local function setBoost(on)
+	if on == boost.on then return end
+	boost.on = on
+	if on then
+		local sv = {fx = {}}
+		boost.saved = sv
+		pcall(function()
+			sv.shadows = Lighting.GlobalShadows
+			Lighting.GlobalShadows = false
+			for _, c in ipairs(Lighting:GetChildren()) do
+				if c:IsA("PostEffect") then sv.fx[c] = {"Enabled", c.Enabled}; c.Enabled = false
+				elseif c:IsA("Atmosphere") then sv.fx[c] = {"Density", c.Density}; c.Density = 0 end
+			end
+		end)
+		pcall(function() local r = settings().Rendering; sv.q = r.QualityLevel; r.QualityLevel = Enum.QualityLevel.Level01 end)
+		pcall(function() sv.deco = workspace.Terrain.Decoration; workspace.Terrain.Decoration = false end)
+	else
+		local sv = boost.saved
+		boost.saved = nil
+		if not sv then return end
+		pcall(function() if sv.shadows ~= nil then Lighting.GlobalShadows = sv.shadows end end)
+		pcall(function() for c, kv in pairs(sv.fx) do if c.Parent then c[kv[1]] = kv[2] end end end)
+		pcall(function() if sv.q then settings().Rendering.QualityLevel = sv.q end end)
+		pcall(function() if sv.deco ~= nil then workspace.Terrain.Decoration = sv.deco end end)
+	end
+end
 
 local pingCache, pingAt = 0, 0
 local function getPing()
@@ -472,6 +588,11 @@ local function getPing()
 	end
 	return pingCache
 end
+
+-- performance tiers (set by the auto-performance governor)
+local TIER_K = {99, 5, 3, 2}
+local TIER_SCAN = {0.15, 0.22, 0.30, 0.45}
+local function effK() return math.max(1, math.min(S.MaxPlayers, TIER_K[rt.tier + 1] or 2)) end
 
 -- ===== effective aim settings =====
 local PROFILE = {
@@ -507,28 +628,13 @@ local function computeEff()
 end
 computeEff()
 
--- ===== silent aim hooks (lazy, never in legit mode) =====
+-- ===== silent aim hooks (lazy; the expensive __index hook is separate and optional) =====
 local canHook = (hookmetamethod and getnamecallmethod and checkcaller and newcclosure) ~= nil
-local hooksInstalled = false
+local hooksInstalled, indexInstalled = false, false
 local function installHooks()
 	if hooksInstalled or not canHook then return end
 	hooksInstalled = true
 	local ok, err = pcall(function()
-		local oldIndex
-		oldIndex = hookmetamethod(game, "__index", newcclosure(function(self, k)
-			local pos = rt.silentPos
-			if pos and rt.rolled and self == Mouse and not checkcaller() then
-				if k == "Hit" then return CFrame.new(pos) end
-				if k == "Target" then return rt.silentPart end
-				if k == "UnitRay" then
-					local o = Camera.CFrame.Position
-					local v = pos - o
-					if v.Magnitude > 0.001 then return Ray.new(o, v.Unit) end
-				end
-			end
-			return oldIndex(self, k)
-		end))
-
 		local oldNamecall
 		oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
 			local pos = rt.silentPos
@@ -564,18 +670,39 @@ local function installHooks()
 			end
 			return oldNamecall(self, ...)
 		end))
-
 		R.unhook = function()
 			rt.silentPart, rt.silentPos = nil, nil
-			pcall(function() hookmetamethod(game, "__index", oldIndex) end)
 			pcall(function() hookmetamethod(game, "__namecall", oldNamecall) end)
 		end
 	end)
 	if not ok then hooksInstalled = false; fail("hooks", err) end
 end
 
+local function installIndexHook()
+	if indexInstalled or not canHook then return end
+	indexInstalled = true
+	local ok, err = pcall(function()
+		local oldIndex
+		oldIndex = hookmetamethod(game, "__index", newcclosure(function(self, k)
+			local pos = rt.silentPos
+			if pos and rt.rolled and self == Mouse and not checkcaller() then
+				if k == "Hit" then return CFrame.new(pos) end
+				if k == "Target" then return rt.silentPart end
+				if k == "UnitRay" then
+					local o = Camera.CFrame.Position
+					local v = pos - o
+					if v.Magnitude > 0.001 then return Ray.new(o, v.Unit) end
+				end
+			end
+			return oldIndex(self, k)
+		end))
+		R.unhookIndex = function() pcall(function() hookmetamethod(game, "__index", oldIndex) end) end
+	end)
+	if not ok then indexInstalled = false; fail("hooks", err) end
+end
+
 -- =====================================================================
--- STAGE 1: UI (lazy tabs, time-sliced)
+-- STAGE 1: UI (only the open tab is built, in small slices)
 -- =====================================================================
 stage("ui", function()
 	local accentIdx, refreshers = 1, {}
@@ -608,7 +735,6 @@ stage("ui", function()
 	local menu = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(W, H), BackgroundColor3 = TH.bg, Visible = false}, gui)
 	corner(menu, 12)
-	new("UIStroke", {Color = Color3.fromRGB(60, 64, 84), Thickness = 1}, menu)
 	local uiscale = new("UIScale", {Scale = S.UIScale}, menu)
 	table.insert(refreshers, function() uiscale.Scale = S.UIScale end)
 	ui.menu = menu
@@ -624,7 +750,7 @@ stage("ui", function()
 		Text = "RIVALS", TextColor3 = TH.text, Font = Enum.Font.GothamBold, TextSize = 15,
 		TextXAlignment = Enum.TextXAlignment.Left}, header)
 	new("TextLabel", {BackgroundTransparency = 1, Position = UDim2.fromOffset(100, 0), Size = UDim2.fromOffset(30, 38),
-		Text = "v5", TextColor3 = TH.sub, Font = Enum.Font.Gotham, TextSize = 11,
+		Text = "v6", TextColor3 = TH.sub, Font = Enum.Font.Gotham, TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left}, header)
 	local pill = new("TextLabel", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -46, 0.5, 0),
 		Size = UDim2.fromOffset(130, 20), BackgroundColor3 = TH.row, TextColor3 = TH.sub,
@@ -660,7 +786,7 @@ stage("ui", function()
 	end)
 
 	local pages, tabBtns, curTab = {}, {}, "Aim"
-	local builders, built, tabOrder = {}, {}, {}
+	local builders, built, building = {}, {}, {}
 	local function syncCanvas(pg)
 		local lay = pg:FindFirstChildOfClass("UIListLayout")
 		if lay then pg.CanvasSize = UDim2.fromOffset(0, lay.AbsoluteContentSize.Y + 8) end
@@ -668,11 +794,14 @@ stage("ui", function()
 	local function ensureBuilt(name)
 		if built[name] then return end
 		built[name] = true
+		building[name] = true
 		local b = builders[name]
 		if b then
 			local ok, err = pcall(b, pages[name])
 			if not ok then fail("tab " .. name, err) end
 		end
+		building[name] = nil
+		syncCanvas(pages[name])
 	end
 	local function selectTab(name)
 		curTab = name
@@ -703,10 +832,11 @@ stage("ui", function()
 			BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = UDim2.new(), ScrollBarThickness = 3,
 			ScrollBarImageColor3 = TH.off, Visible = false}, menu)
 		local lay = new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, pg)
-		bind(lay:GetPropertyChangedSignal("AbsoluteContentSize"), function() syncCanvas(pg) end)
+		bind(lay:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+			if not building[name] then syncCanvas(pg) end
+		end)
 		pages[name] = pg
 		builders[name] = builder
-		table.insert(tabOrder, name)
 		bind(b.Activated, function() selectTab(name) end)
 		return pg
 	end
@@ -793,7 +923,8 @@ stage("ui", function()
 		tx(lbl, labelKey)
 		if descKey then
 			local d = new("TextLabel", {BackgroundTransparency = 1, Position = UDim2.fromOffset(12, 22), Size = UDim2.new(1, -24, 0, 14),
-				TextColor3 = TH.sub, Font = Enum.Font.Gotham, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left}, row)
+				TextColor3 = TH.sub, Font = Enum.Font.Gotham, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd}, row)
 			tx(d, descKey)
 		end
 		local val = new("TextLabel", {BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 5),
@@ -982,7 +1113,6 @@ stage("ui", function()
 			Text = text, AutoButtonColor = false, TextColor3 = Color3.new(1, 1, 1), Font = Enum.Font.GothamBold,
 			TextSize = size > 50 and 14 or 11}, gui)
 		corner(b, size / 2)
-		new("UIStroke", {Color = Color3.new(1, 1, 1), Transparency = 0.7, Thickness = 1}, b)
 		table.insert(ui.rects, b)
 		local down, moved, start, p0
 		bind(b.InputBegan, function(i)
@@ -1009,6 +1139,7 @@ stage("ui", function()
 		if whBtn then whBtn.BackgroundColor3 = S.Wallhack and TH.good or TH.danger end
 	end
 	local function hookCheck() if S.Silent and not S.Legit then installHooks() end end
+	local function indexCheck() if S.Silent and S.MouseHook and not S.Legit then installIndexHook() end end
 
 	-- ===== tabs (lazy builders) =====
 	newTab("Aim", "tab_aim", function(pg)
@@ -1056,6 +1187,7 @@ stage("ui", function()
 			return loc("sil_ok")
 		end)
 		A(toggle(pg, "Silent", "silent", "d_silent", hookCheck))
+		A(toggle(pg, "MouseHook", "mousehook", "d_mousehook", indexCheck))
 		A(segmented(pg, "SilentPart", "part", {"Closest", "Head", "Body"}))
 		A(slider(pg, "SilentFOV", "sil_fov", 50, 2000, 50, " px"))
 		A(slider(pg, "HitChance", "sil_hit", 10, 100, 5, "%"))
@@ -1065,6 +1197,7 @@ stage("ui", function()
 	newTab("ESP", "tab_esp", function(pg)
 		section(pg, "s_esp")
 		toggle(pg, "ESP", "esp", "d_esp")
+		slider(pg, "MaxPlayers", "maxp", 1, 12, 1, "", "d_maxp")
 		A(toggle(pg, "Wallhack", "wh", "d_wh", syncWH))
 		A(section(pg, "s_look"))
 		A(toggle(pg, "Chams", "chams", "d_chams"))
@@ -1079,10 +1212,15 @@ stage("ui", function()
 		A(toggle(pg, "Tracers", "tracers", "d_tracers"))
 		A(segmented(pg, "TracerFrom", "tfrom", {"Bottom", "Center"}))
 		choice(pg, "EspColor", "color", PALETTE_ORDER)
-		slider(pg, "MaxDist", "range", 200, 5000, 100, "m")
+		slider(pg, "MaxDist", "range", 100, 3000, 100, "m")
 	end)
 
 	newTab("Visuals", "tab_visuals", function(pg)
+		section(pg, "s_perf")
+		toggle(pg, "FPSBoost", "fpsboost", "d_fpsboost")
+		toggle(pg, "AutoPerf", "autoperf", "d_autoperf")
+		infoRow(pg, "tier", function() return rt.tier end)
+		infoRow(pg, "fps_lbl", function() return math.floor(rt.fps + 0.5) end)
 		section(pg, "s_world")
 		toggle(pg, "Fullbright", "fullbright")
 		toggle(pg, "NoFog", "nofog")
@@ -1135,7 +1273,7 @@ stage("ui", function()
 
 	newTab("Info", "tab_info", function(pg)
 		section(pg, "s_system")
-		infoRow(pg, "i_ver", function() return "v5" end)
+		infoRow(pg, "i_ver", function() return "v6" end)
 		infoRow(pg, "i_exec", function()
 			local ok, n = pcall(function() return identifyexecutor and identifyexecutor() or "?" end)
 			return ok and n or "?"
@@ -1165,137 +1303,117 @@ stage("ui", function()
 		if not gp and i.KeyCode == Enum.KeyCode.RightShift then menu.Visible = not menu.Visible end
 	end)
 
-	-- show the menu as soon as the first tab exists, build the rest in the background
+	-- build the first tab only, then show the menu. Other tabs build when opened.
 	selectTab("Aim")
 	syncWH()
 	menu.Visible = true
-	task.spawn(function()
-		for _, n in ipairs(tabOrder) do
-			task.wait(0.05)
-			pcall(ensureBuilt, n)
-		end
-		pcall(refreshAll)
-		autoWrite()
-		if autoSlot and autoSlot >= 1 and autoSlot <= 3 then ui.flash(loadCfg(autoSlot)) end
-	end)
+	autoWrite()
+	if autoSlot and autoSlot >= 1 and autoSlot <= 3 then
+		task.defer(function() ui.flash(loadCfg(autoSlot)) end)
+	end
 end)
 
 task.wait()
 
 -- =====================================================================
--- STAGE 2: ESP (change-only writes, capped builds)
+-- STAGE 2: ESP (nearest-N only, pooled effects, flat overlay)
 -- =====================================================================
 stage("esp", function()
-	local function build(p, char)
-		local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart or char:FindFirstChildWhichIsA("BasePart")
-		if not root then return nil end
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		local head = char:FindFirstChild("Head") or root
-
-		local hl = Instance.new("Highlight")
-		hl.Adornee = char; hl.FillTransparency = 0.6; hl.OutlineTransparency = 0
-		hl.Enabled = false; hl.Parent = espFolder
-
-		local box = Instance.new("BillboardGui")
-		box.Adornee = root; box.Size = UDim2.new(4, 0, 6, 0)
-		box.Enabled = false; box.Parent = espFolder
-		local fr = Instance.new("Frame", box)
-		fr.Size = UDim2.fromScale(1, 1); fr.BackgroundTransparency = 1
-		local st = Instance.new("UIStroke", fr); st.Thickness = 1.5
-		local barBack = Instance.new("Frame", fr)
-		barBack.Size = UDim2.new(0, 3, 1, 0); barBack.Position = UDim2.new(0, -6, 0, 0)
-		barBack.BackgroundColor3 = Color3.new(0, 0, 0); barBack.BorderSizePixel = 0
-		local bar = Instance.new("Frame", barBack)
-		bar.AnchorPoint = Vector2.new(0, 1); bar.Position = UDim2.fromScale(0, 1)
-		bar.Size = UDim2.fromScale(1, 1); bar.BorderSizePixel = 0
-
-		local tag = Instance.new("BillboardGui")
-		tag.Adornee = head; tag.Size = UDim2.fromOffset(240, 36)
-		tag.StudsOffset = Vector3.new(0, 2.8, 0); tag.Enabled = false; tag.Parent = espFolder
-		local lbl = Instance.new("TextLabel", tag)
-		lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 13
-		lbl.TextStrokeTransparency = 0.4; lbl.TextColor3 = Color3.new(1, 1, 1)
-
-		local tr = Instance.new("Frame")
-		tr.AnchorPoint = Vector2.new(0.5, 0.5); tr.BorderSizePixel = 0
-		tr.BackgroundColor3 = Color3.new(1, 1, 1); tr.Visible = false; tr.Size = UDim2.fromOffset(0, 0)
-		tr.Parent = espFolder
-
-		return {p = p, char = char, hum = hum, root = root, hl = hl, box = box, stroke = st,
-			bar = bar, barBack = barBack, tag = tag, lbl = lbl, tr = tr, dist = 0, ok = false,
-			col = Color3.new(1, 1, 1), lastText = "", lastRatio = -1}
+	local function newRecord(p, char, root)
+		return {p = p, char = char, root = root, hum = char:FindFirstChildOfClass("Humanoid"), dist = 0,
+			vt = {}, vv = {}, parts = nil, partsAt = 0, vis = true, col = Color3.new(1, 1, 1),
+			lastText = "", lastRatio = -1}
 	end
 
 	local function scan()
+		local now = os.clock()
+		Camera = workspace.CurrentCamera
+		fc.pos = Camera.CFrame.Position; fc.now = now
+		syncRP()
+		local K = effK()
 		local myRoot = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
-		local origin = myRoot and myRoot.Position or Camera.CFrame.Position
-		local list, builtNow = {}, 0
+		local origin = myRoot and myRoot.Position or fc.pos
+
+		-- candidates (cheap): enemies with a body inside range
+		local cand, n = {}, 0
 		for _, p in ipairs(Players:GetPlayers()) do
-			if p ~= LP then
-				local pc = p.Character
-				local o = objs[p]
-				if o and (not o.char.Parent or not o.root.Parent or (pc and pc ~= o.char)) then
-					clear(p); o = nil
-				end
-				if not o and builtNow < 2 then
-					local char = (pc and pc.Parent) and pc or getChar(p)
-					if char then
-						o = build(p, char); objs[p] = o
-						if o then builtNow += 1 end
+			if p ~= LP and isEnemy(p) then
+				local char = p.Character
+				if not (char and char.Parent) then char = getChar(p) end
+				if char then
+					local root = char:FindFirstChild("HumanoidRootPart") or char.PrimaryPart
+					if root then
+						local d = (root.Position - origin).Magnitude
+						if d <= S.MaxDist then n += 1; cand[n] = {p, char, root, d} end
 					end
-				end
-				if o then
-					o.dist = (o.root.Position - origin).Magnitude
-					o.ok = S.ESP and hpOf(o) > 0 and o.dist <= S.MaxDist and isEnemy(p)
-					table.insert(list, o)
 				end
 			end
 		end
-		rt.tracked = #list
-		table.sort(list, function(a, b) return a.dist < b.dist end)
-		local hlCount = 0
-		local depth = S.Wallhack and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
-		for _, o in ipairs(list) do
-			local col = espColor(o.p)
-			o.col = col
-			if o.ok then hlCount += 1 end
-			upd(o.hl, "DepthMode", depth)
-			upd(o.hl, "Enabled", o.ok and S.Chams and hlCount <= 30)
-			if o.hl.Enabled then
-				upd(o.hl, "FillColor", col); upd(o.hl, "OutlineColor", col)
-				upd(o.hl, "FillTransparency", 1 - S.ChamFill / 100)
-				upd(o.hl, "OutlineTransparency", S.Outline and 0 or 1)
+		table.sort(cand, function(a, b) return a[4] < b[4] end)
+
+		-- keep only the nearest K alive ones
+		local keep, kept = {}, 0
+		for i = 1, n do
+			if kept >= K then break end
+			local c = cand[i]
+			local p, char, root = c[1], c[2], c[3]
+			local o = objs[p]
+			if o and (o.char ~= char or o.root ~= root) then clear(p); o = nil end
+			if not o then o = newRecord(p, char, root); objs[p] = o end
+			if hpOf(o) > 0 then
+				o.dist = c[4]; keep[p] = true; kept += 1
+			else
+				clear(p)
 			end
-			upd(o.box, "AlwaysOnTop", S.Wallhack); upd(o.tag, "AlwaysOnTop", S.Wallhack)
-			local boxOn = o.ok and S.Boxes
-			upd(o.box, "Enabled", boxOn)
-			if boxOn then
-				upd(o.stroke, "Color", col)
-				upd(o.barBack, "Visible", S.HealthBar)
+		end
+		for p in pairs(objs) do
+			if not keep[p] then clear(p) end
+		end
+		rt.tracked = kept
+
+		-- effects for kept players
+		local depth = S.Wallhack and Enum.HighlightDepthMode.AlwaysOnTop or Enum.HighlightDepthMode.Occluded
+		local chamsOn = S.ESP and S.Chams and rt.tier == 0
+		for p, o in pairs(objs) do
+			if S.ESP then
+				if not o.slot then claim(o) end
+			elseif o.slot then
+				release(o)
+			end
+			local s = o.slot
+			if s then
+				local col = espColor(p)
+				o.col = col
+				if s.hl.Adornee ~= o.char then s.hl.Adornee = o.char end
+				upd(s.hl, "DepthMode", depth)
+				upd(s.hl, "Enabled", chamsOn)
+				if chamsOn then
+					upd(s.hl, "FillColor", col); upd(s.hl, "OutlineColor", col)
+					upd(s.hl, "FillTransparency", 1 - S.ChamFill / 100)
+					upd(s.hl, "OutlineTransparency", S.Outline and 0 or 1)
+				end
+				o.vis = S.Wallhack or los(o.root, o.char)
+				-- health bar + tag text (only when changed)
 				local hp, mx = hpOf(o)
 				local ratio = math.floor(math.clamp(hp / mx, 0, 1) * 50) / 50
 				if ratio ~= o.lastRatio then
 					o.lastRatio = ratio
-					o.bar.Size = UDim2.fromScale(1, ratio)
-					o.bar.BackgroundColor3 = Color3.fromRGB(255, 60, 60):Lerp(Color3.fromRGB(60, 255, 90), ratio)
+					s.bar.Size = UDim2.fromScale(1, ratio)
+					s.bar.BackgroundColor3 = Color3.fromRGB(255, 60, 60):Lerp(Color3.fromRGB(60, 255, 90), ratio)
 				end
-			end
-			local tagOn = o.ok and (S.Names or S.Health or S.Distance or S.Tool)
-			upd(o.tag, "Enabled", tagOn)
-			if tagOn then
-				local hp = hpOf(o)
-				local parts = {}
-				if S.Names then parts[#parts + 1] = o.p.DisplayName end
-				if S.Tool then
-					local t = o.char:FindFirstChildOfClass("Tool")
-					if t then parts[#parts + 1] = t.Name end
+				if S.Names or S.Health or S.Distance or S.Tool then
+					local parts = {}
+					if S.Names then parts[#parts + 1] = p.DisplayName end
+					if S.Tool then
+						local t = o.char:FindFirstChildOfClass("Tool")
+						if t then parts[#parts + 1] = t.Name end
+					end
+					if S.Health then parts[#parts + 1] = math.floor(hp) .. " HP" end
+					if S.Distance then parts[#parts + 1] = math.floor(o.dist) .. "m" end
+					local text = table.concat(parts, " | ")
+					if text ~= o.lastText then o.lastText = text; s.tag.Text = text end
+					upd(s.tag, "TextColor3", col)
 				end
-				if S.Health then parts[#parts + 1] = math.floor(hp) .. " HP" end
-				if S.Distance then parts[#parts + 1] = math.floor(o.dist) .. "m" end
-				local text = table.concat(parts, " | ")
-				if text ~= o.lastText then o.lastText = text; o.lbl.Text = text end
-				upd(o.lbl, "TextColor3", col)
 			end
 		end
 	end
@@ -1303,68 +1421,107 @@ stage("esp", function()
 	bind(Players.PlayerRemoving, function(p) clear(p); nextFind[p] = nil end)
 	local nextAt = 0
 	bind(RunService.Heartbeat, function()
-		if os.clock() < nextAt then return end
-		nextAt = os.clock() + 0.14 + math.random() * 0.06
+		local now = os.clock()
+		if now < nextAt then return end
+		nextAt = now + (TIER_SCAN[rt.tier + 1] or 0.45) + math.random() * 0.05
 		pcall(scan)
 	end)
 
-	-- tracers (only runs while enabled, hides once when disabled)
-	local trShown = false
-	bind(RunService.RenderStepped, function()
-		if not S.Tracers then
-			if trShown then
-				trShown = false
-				for _, o in pairs(objs) do if o.tr then o.tr.Visible = false end end
-			end
-			return
-		end
-		trShown = true
+	-- flat overlay: only touches slots that are in use, only writes when geometry changed
+	local UP, DOWN = Vector3.new(0, 2.8, 0), Vector3.new(0, 3.2, 0)
+	local function renderOverlay()
+		local tier = rt.tier
+		local doBox = S.ESP and S.Boxes and tier <= 1
+		local doBar = doBox and S.HealthBar
+		local doTag = S.ESP and (S.Names or S.Health or S.Distance or S.Tool)
+		local doTr = S.ESP and S.Tracers and tier <= 1
+		local any = doBox or doTag or doTr
 		local vp = Camera.ViewportSize
-		local from = (S.TracerFrom == "Center") and Vector2.new(vp.X / 2, vp.Y / 2) or Vector2.new(vp.X / 2, vp.Y)
-		for _, o in pairs(objs) do
-			local tr = o.tr
-			if tr then
-				if o.ok then
-					local sp, on = Camera:WorldToViewportPoint(o.root.Position)
-					if on then
-						local to = Vector2.new(sp.X, sp.Y)
-						local d = to - from
-						tr.Visible = true
-						tr.Size = UDim2.fromOffset(d.Magnitude, 1.5)
-						tr.Position = UDim2.fromOffset((from.X + to.X) / 2, (from.Y + to.Y) / 2)
-						tr.Rotation = math.deg(math.atan2(d.Y, d.X))
-						upd(tr, "BackgroundColor3", o.col)
-					else
-						tr.Visible = false
-					end
+		local fromX = vp.X / 2
+		local fromY = (S.TracerFrom == "Center") and vp.Y / 2 or vp.Y
+		local flags = (doBox and 1 or 0) + (doBar and 2 or 0) + (doTag and 4 or 0) + (doTr and 8 or 0)
+		for _, s in ipairs(slots) do
+			local o = s.used
+			if not (o and any and (S.Wallhack or o.vis)) then
+				hideSlot(s)
+			else
+				local pos = o.root.Position
+				local t = Camera:WorldToViewportPoint(pos + UP)
+				local b = Camera:WorldToViewportPoint(pos - DOWN)
+				local hh = b.Y - t.Y
+				if t.Z <= 0 or b.Z <= 0 or hh < 2 then
+					hideSlot(s)
 				else
-					tr.Visible = false
+					s.shown = true
+					local ww = math.floor(hh * 0.55 + 0.5)
+					hh = math.floor(hh + 0.5)
+					local cx = (t.X + b.X) * 0.5
+					local x, y = math.floor(cx - ww / 2 + 0.5), math.floor(t.Y + 0.5)
+					if s.fl ~= flags or s.gx ~= x or s.gy ~= y or s.gw ~= ww or s.gh ~= hh then
+						s.fl = flags
+						s.gx, s.gy, s.gw, s.gh = x, y, ww, hh
+						if doBox then
+							local e = s.edges
+							e[1].Position = UDim2.fromOffset(x, y); e[1].Size = UDim2.fromOffset(ww, 2)
+							e[2].Position = UDim2.fromOffset(x, y + hh - 2); e[2].Size = UDim2.fromOffset(ww, 2)
+							e[3].Position = UDim2.fromOffset(x, y); e[3].Size = UDim2.fromOffset(2, hh)
+							e[4].Position = UDim2.fromOffset(x + ww - 2, y); e[4].Size = UDim2.fromOffset(2, hh)
+						end
+						if doBar then
+							s.barBack.Position = UDim2.fromOffset(x - 6, y); s.barBack.Size = UDim2.fromOffset(3, hh)
+						end
+						if doTag then s.tag.Position = UDim2.fromOffset(math.floor(cx + 0.5), y - 2) end
+						if doTr then
+							local tx2, ty2 = cx, t.Y + hh
+							local dx, dy = tx2 - fromX, ty2 - fromY
+							s.tr.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy), 1.5)
+							s.tr.Position = UDim2.fromOffset((fromX + tx2) * 0.5, (fromY + ty2) * 0.5)
+							s.tr.Rotation = math.deg(math.atan2(dy, dx))
+						end
+					end
+					-- visibility + color flags (set only on change)
+					if s.boxOn ~= doBox then
+						s.boxOn = doBox
+						for i = 1, 4 do s.edges[i].Visible = doBox end
+					end
+					if s.barOn ~= doBar then s.barOn = doBar; s.barBack.Visible = doBar end
+					if s.tagOn ~= doTag then s.tagOn = doTag; s.tag.Visible = doTag end
+					if s.trOn ~= doTr then s.trOn = doTr; s.tr.Visible = doTr end
+					if s.colSet ~= o.col then
+						s.colSet = o.col
+						for i = 1, 4 do s.edges[i].BackgroundColor3 = o.col end
+						s.tr.BackgroundColor3 = o.col
+					end
 				end
 			end
 		end
+	end
+	bind(RunService.RenderStepped, function()
+		Camera = workspace.CurrentCamera
+		renderOverlay()
 	end)
 end)
 
 task.wait()
 
 -- =====================================================================
--- STAGE 3: world visuals + overlays
+-- STAGE 3: world visuals + HUD
 -- =====================================================================
 stage("visuals", function()
 	local active = false
-	bind(RunService.RenderStepped, function()
-		Camera = workspace.CurrentCamera
+	bind(RunService.RenderStepped, function(dt)
+		if dt > 0 then rt.fps = rt.fps + (1 / dt - rt.fps) * 0.05 end
 		if S.Fullbright or S.NoFog then
 			active = true
 			if S.Fullbright then
-				Lighting.Brightness = 2; Lighting.ClockTime = 14; Lighting.GlobalShadows = false
-				Lighting.Ambient = Color3.new(1, 1, 1); Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
+				upd(Lighting, "Brightness", 2); upd(Lighting, "ClockTime", 14); upd(Lighting, "GlobalShadows", false)
+				upd(Lighting, "Ambient", Color3.new(1, 1, 1)); upd(Lighting, "OutdoorAmbient", Color3.new(1, 1, 1))
 			end
-			if S.NoFog then Lighting.FogEnd = 1e9; Lighting.FogStart = 1e9 end
+			if S.NoFog then upd(Lighting, "FogEnd", 1e9); upd(Lighting, "FogStart", 1e9) end
 		elseif active then
 			active = false; restoreLighting()
 		end
-		if S.CustomFOV then Camera.FieldOfView = S.FOV end
+		if S.CustomFOV then upd(workspace.CurrentCamera, "FieldOfView", S.FOV) end
 	end)
 
 	local hud = new("TextLabel", {AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 6),
@@ -1379,12 +1536,6 @@ stage("visuals", function()
 			BackgroundColor3 = Color3.new(1, 1, 1)}, xh)
 	end
 
-	local fps = 60
-	local fpsOn = false
-	bind(RunService.RenderStepped, function(dt)
-		if dt > 0 then fps = fps + (1 / dt - fps) * 0.1 end
-	end)
-
 	local acc = 0
 	bind(RunService.Heartbeat, function(dt)
 		acc += dt
@@ -1393,7 +1544,7 @@ stage("visuals", function()
 		upd(hud, "Visible", S.HUD)
 		if S.HUD then
 			local lvl = S.Legit and string.format(loc("h_legit"), loc("o_" .. S.LegitLevel)) or loc("h_off")
-			hud.Text = string.format(loc("h_fmt"), math.floor(fps + 0.5), math.floor(getPing() + 0.5), lvl)
+			hud.Text = string.format(loc("h_fmt"), math.floor(rt.fps + 0.5), math.floor(getPing() + 0.5), lvl)
 		end
 		upd(xh, "Visible", S.Crosshair)
 		if S.Crosshair then
@@ -1411,21 +1562,9 @@ end)
 task.wait()
 
 -- =====================================================================
--- STAGE 4: aimbot (press-to-assist, humanized, budget-aware)
+-- STAGE 4: aimbot (press-to-assist, humanized, budget-aware, cached)
 -- =====================================================================
 stage("aim", function()
-	local fc = {pos = Vector3.zero, half = Vector2.zero}
-	local rp = RaycastParams.new()
-	rp.FilterType = Enum.RaycastFilterType.Exclude
-	rp.RespectCanCollide = true
-
-	local function visible(part, char)
-		rp.FilterDescendantsInstances = {LP.Character, espFolder}
-		local v = part.Position - fc.pos
-		local hit = workspace:Raycast(fc.pos, v, rp)
-		return not hit or hit.Instance:IsDescendantOf(char)
-	end
-
 	local function screenDist(pos)
 		local sp, on = Camera:WorldToViewportPoint(pos)
 		if not on then return nil end
@@ -1437,16 +1576,41 @@ stage("aim", function()
 		return part.Position
 	end
 
-	-- returns bestPart, screenDistance, sawInFov
+	local function getParts(o)
+		if not o.parts or fc.now - o.partsAt > 1 then
+			local list = {}
+			for _, part in ipairs(o.char:GetChildren()) do
+				if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then list[#list + 1] = part end
+			end
+			o.parts = list; o.partsAt = fc.now
+		end
+		return o.parts
+	end
+
+	local function visibleCached(part, o)
+		local t = o.vt[part]
+		if t and fc.now - t < 0.12 then return o.vv[part] end
+		local r = los(part, o.char)
+		o.vt[part] = fc.now; o.vv[part] = r
+		return r
+	end
+
+	local bestRaw
+	-- returns bestPart, screenDistance, sawInFov (skips far off-screen bodies immediately)
 	local function bestPart(o, mode, fov, wall, ld)
+		local rd = screenDist(o.root.Position)
+		if not rd or rd > fov + 500 then return nil, nil, false end
+		return bestRaw(o, mode, fov, wall, ld)
+	end
+	bestRaw = function(o, mode, fov, wall, ld)
 		if mode == "Smart" then
 			local first = rt.useHead and "Head" or "Body"
 			local second = rt.useHead and "Body" or "Head"
-			local p1, d1, s1 = bestPart(o, first, fov, wall, ld)
+			local p1, d1, s1 = bestRaw(o, first, fov, wall, ld)
 			if p1 then return p1, d1, true end
-			local p2, d2, s2 = bestPart(o, second, fov, wall, ld)
+			local p2, d2, s2 = bestRaw(o, second, fov, wall, ld)
 			if p2 then return p2, d2, true end
-			local p3, d3, s3 = bestPart(o, "Closest", fov, wall, ld)
+			local p3, d3, s3 = bestRaw(o, "Closest", fov, wall, ld)
 			return p3, d3, (s1 or s2 or s3)
 		end
 		local best, bestD, saw = nil, nil, false
@@ -1454,15 +1618,13 @@ stage("aim", function()
 			local d = screenDist(leadPos(o, part, ld))
 			if d and d <= fov then
 				saw = true
-				if (not bestD or d < bestD) and (not wall or visible(part, o.char)) then best, bestD = part, d end
+				if (not bestD or d < bestD) and (not wall or visibleCached(part, o)) then best, bestD = part, d end
 			end
 		end
 		if mode == "Closest" then
 			local any = false
-			for _, part in ipairs(o.char:GetChildren()) do
-				if part:IsA("BasePart") and part.Transparency < 1 and part.Name ~= "HumanoidRootPart" then
-					any = true; try(part)
-				end
+			for _, part in ipairs(getParts(o)) do
+				if part.Transparency < 1 then any = true; try(part) end
 			end
 			if not any then try(o.root) end
 		else
@@ -1629,6 +1791,8 @@ stage("aim", function()
 
 		fc.pos = Camera.CFrame.Position
 		fc.half = Camera.ViewportSize / 2
+		fc.now = now
+		syncRP()
 		local ld = (eff.lead + (S.PingComp and getPing() / 2 or 0)) / 1000
 
 		-- silent aim: sticky target, per-target roll, short grace window
@@ -1668,7 +1832,7 @@ stage("aim", function()
 
 		if not active then
 			rt.current = nil; rt.curPart = nil; rt.holdStart = 0
-			if now - lastDbg > 0.3 then
+			if now - lastDbg > 0.4 then
 				lastDbg = now
 				local _, _, st = pick(eff.part, eff.fov, eff.wall, ld, eff.dist)
 				rt.dbg = st
@@ -1712,7 +1876,7 @@ stage("aim", function()
 end)
 
 -- =====================================================================
--- STAGE 5: tick (legit preset, session governor, footer)
+-- STAGE 5: tick (legit preset, performance governor, session governor, footer)
 -- =====================================================================
 stage("tick", function()
 	local acc, persistAt = 0, os.clock() + 60
@@ -1726,8 +1890,27 @@ stage("tick", function()
 		-- legit preset auto-apply / restore
 		if syncLegit() and ui.refreshAll then pcall(ui.refreshAll) end
 
-		-- silent hook watchdog
+		-- FPS boost follows the setting
+		setBoost(S.FPSBoost)
+
+		-- auto performance governor (steps ESP detail down when FPS stays low, back up when it recovers)
+		if S.AutoPerf then
+			if rt.fps < 40 then
+				rt.low += step; rt.high = 0
+			elseif rt.fps > 56 then
+				rt.high += step; rt.low = math.max(0, rt.low - step)
+			else
+				rt.low = math.max(0, rt.low - step * 0.5)
+			end
+			if rt.low > 4 and rt.tier < 3 then rt.tier += 1; rt.low = 0 end
+			if rt.high > 25 and rt.tier > 0 then rt.tier -= 1; rt.high = 0 end
+		else
+			rt.tier = 0; rt.low = 0; rt.high = 0
+		end
+
+		-- silent hook watchdog (hooks only exist once you actually use silent aim)
 		if eff.silent and canHook and not hooksInstalled then installHooks() end
+		if eff.silent and S.MouseHook and canHook and not indexInstalled then installIndexHook() end
 
 		-- session governor: daily budget + auto rest
 		local used = (now - rt.lastUse) < 0.6
@@ -1775,8 +1958,9 @@ stage("tick", function()
 				if rt.current and rt.curPart and rt.current.p then
 					lockTxt = string.format(loc("f_lock"), rt.current.p.DisplayName, rt.curPart.Name)
 				end
-				local sil = (eff.silent and rt.silentPart) and string.format(loc("f_silent"), rt.silentPart.Name) or ""
-				footer.Text = string.format(loc("f_status"), d.n, d.fov, d.wall, lockTxt, sil)
+				local extra = (eff.silent and rt.silentPart) and string.format(loc("f_silent"), rt.silentPart.Name) or ""
+				if rt.tier > 0 then extra = extra .. string.format(loc("f_perf"), rt.tier) end
+				footer.Text = string.format(loc("f_status"), d.n, d.fov, d.wall, lockTxt, extra)
 			end
 		end
 	end)
@@ -1787,8 +1971,11 @@ local function cleanup()
 	pcall(saveUsage)
 	pcall(function() RunService:UnbindFromRenderStep(BIND_NAME) end)
 	if R.unhook then pcall(R.unhook); R.unhook = nil end
+	if R.unhookIndex then pcall(R.unhookIndex); R.unhookIndex = nil end
+	rt.silentPos, rt.silentPart = nil, nil
 	for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
 	for p in pairs(objs) do clear(p) end
+	pcall(setBoost, false)
 	restoreLighting()
 	pcall(function() gui:Destroy() end)
 	if mem._rm == R then mem._rm = nil end
