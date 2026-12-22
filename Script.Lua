@@ -1,6 +1,6 @@
 -- ============================================================
 -- [destroyerr666 Advanced Code Creator]
--- MOON v14 — 360 SPIN + ESP VISIBILITY COLORS + OPTIMIZED
+-- MOON v15 — ANGEL HUB STYLE UI + PHOTO-STYLE ESP
 -- ============================================================
 
 -- ======================== SERVICES ========================
@@ -35,11 +35,18 @@ local wrap = hasNewcclosure and newcclosure or function(f) return f end
 -- ======================== CONFIG ========================
 local Config = {
     ESP = {
-        Enabled = false, Highlight = true, Name = true, Distance = true, Health = true,
-        TeamCheck = false, MaxDistance = 500,
+        Enabled = false,
+        Box = true,
+        Highlight = false,
+        Name = true,
+        Distance = true,
+        Health = true,
+        TeamCheck = false,
+        MaxDistance = 500,
         HighlightColor = Color3.fromRGB(130, 80, 255),
         OutlineColor = Color3.fromRGB(200, 160, 255),
         HealthBorderColor = Color3.fromRGB(15, 15, 20),
+        BoxColor = Color3.fromRGB(255, 80, 80),
         VisibilityCheck = false,
         VisibleColor = Color3.fromRGB(0, 255, 100),
         NotVisibleColor = Color3.fromRGB(255, 60, 60),
@@ -48,7 +55,7 @@ local Config = {
         Enabled = false, FOV = 400, FOVShape = "Circle", Smoothness = 0.15,
         AimMode = "Always", TargetPart = "Head",
         TeamCheck = false, WallCheck = false, MaxDistance = 500,
-        FOVColor = Color3.fromRGB(130, 80, 255),
+        FOVColor = Color3.fromRGB(255, 120, 30),
     },
     SilentAim = {
         Enabled = false, Mode = "On Shoot", RayMethod = "Auto",
@@ -67,10 +74,11 @@ local Config = {
         SilentKeybind = Enum.KeyCode.RightControl,
         SpinKeybind = Enum.KeyCode.X,
     },
-    Menu = { Position = UDim2.new(0, 20, 0, 100), Size = UDim2.new(0, 430, 0, 500) }
+    Menu = { Position = UDim2.new(0, 20, 0, 100), Size = UDim2.new(0, 520, 0, 380) }
 }
 
 local PRESET_COLORS = {
+    { name = "Orange", color = Color3.fromRGB(255, 120, 30) },
     { name = "Purple", color = Color3.fromRGB(130, 80, 255) },
     { name = "Red", color = Color3.fromRGB(255, 60, 60) },
     { name = "Cyan", color = Color3.fromRGB(0, 200, 255) },
@@ -78,17 +86,29 @@ local PRESET_COLORS = {
     { name = "Yellow", color = Color3.fromRGB(255, 220, 0) },
     { name = "Pink", color = Color3.fromRGB(255, 100, 200) },
     { name = "White", color = Color3.fromRGB(255, 255, 255) },
-    { name = "Orange", color = Color3.fromRGB(255, 150, 50) },
 }
 
 -- ======================== PERFORMANCE ========================
-local ESP_UPDATE_INTERVAL = 1 / 8
+local ESP_UPDATE_INTERVAL = 1 / 15
 local AIMBOT_TARGET_INTERVAL = 1 / 20
 local SILENT_CACHE_INTERVAL = 1 / 20
 local FOV_INTERVAL = 1 / 30
-local VIS_CHECK_INTERVAL = 0.2           -- 5 Hz LOS check
+local VIS_CHECK_INTERVAL = 0.2
 local AUTO_FIRE_CHECK = 0.05
 local FOV_REFERENCE_HEIGHT = 1080
+
+-- ======================== THEME COLORS ========================
+local Theme = {
+    Bg = Color3.fromRGB(28, 24, 21),
+    Panel = Color3.fromRGB(36, 31, 27),
+    Row = Color3.fromRGB(42, 36, 32),
+    Accent = Color3.fromRGB(245, 124, 0),
+    AccentDim = Color3.fromRGB(120, 62, 10),
+    Text = Color3.fromRGB(238, 232, 226),
+    SubText = Color3.fromRGB(165, 155, 145),
+    Border = Color3.fromRGB(72, 62, 54),
+    Off = Color3.fromRGB(58, 50, 44),
+}
 
 -- ======================== CLEANUP ========================
 pcall(function()
@@ -107,146 +127,178 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = guiParent
 
-local Orb = Instance.new("Frame")
-Orb.Size = UDim2.new(0, 280, 0, 280)
-Orb.Position = UDim2.new(0.5, -140, 0.5, -140)
-Orb.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-Orb.BackgroundTransparency = 0.82
-Orb.BorderSizePixel = 0
-Orb.ZIndex = 0
-Orb.Parent = ScreenGui
-Instance.new("UICorner", Orb).CornerRadius = UDim.new(1, 0)
-
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = Config.Menu.Size
 MainFrame.Position = Config.Menu.Position
-MainFrame.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
-MainFrame.BackgroundTransparency = 0.12
+MainFrame.BackgroundColor3 = Theme.Bg
+MainFrame.BackgroundTransparency = 0.04
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Parent = ScreenGui
-Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
 
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(130, 80, 255)
-MainStroke.Thickness = 1.2
-MainStroke.Transparency = 0.55
+MainStroke.Color = Theme.Border
+MainStroke.Thickness = 1
+MainStroke.Transparency = 0.35
 MainStroke.Parent = MainFrame
 
+-- ======================== TOP BAR ========================
 local TitleBar = Instance.new("Frame")
-TitleBar.Size = UDim2.new(1, 0, 0, 44)
+TitleBar.Size = UDim2.new(1, 0, 0, 38)
 TitleBar.BackgroundTransparency = 1
 TitleBar.Parent = MainFrame
 
-local TitleIcon = Instance.new("TextLabel")
-TitleIcon.Size = UDim2.new(0, 26, 0, 26)
-TitleIcon.Position = UDim2.new(0, 12, 0.5, -13)
-TitleIcon.BackgroundTransparency = 1
-TitleIcon.Text = "🌙"
-TitleIcon.TextSize = 18
-TitleIcon.Parent = TitleBar
+local HubTitle = Instance.new("TextLabel")
+HubTitle.Size = UDim2.new(0, 120, 1, 0)
+HubTitle.Position = UDim2.new(0, 14, 0, 0)
+HubTitle.BackgroundTransparency = 1
+HubTitle.Text = "Angel Hub"
+HubTitle.TextColor3 = Theme.Text
+HubTitle.TextSize = 14
+HubTitle.Font = Enum.Font.GothamBold
+HubTitle.TextXAlignment = Enum.TextXAlignment.Left
+HubTitle.Parent = TitleBar
 
-local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, -100, 1, 0)
-TitleLabel.Position = UDim2.new(0, 42, 0, 0)
-TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "MOON v14"
-TitleLabel.TextColor3 = Color3.fromRGB(235, 225, 255)
-TitleLabel.TextSize = 15
-TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-TitleLabel.Parent = TitleBar
+-- Search bar
+local SearchFrame = Instance.new("Frame")
+SearchFrame.Size = UDim2.new(0, 190, 0, 24)
+SearchFrame.Position = UDim2.new(0.5, -60, 0.5, -12)
+SearchFrame.BackgroundColor3 = Theme.Panel
+SearchFrame.BorderSizePixel = 0
+SearchFrame.Parent = TitleBar
+Instance.new("UICorner", SearchFrame).CornerRadius = UDim.new(0, 5)
+
+local SearchStroke = Instance.new("UIStroke")
+SearchStroke.Color = Theme.Border
+SearchStroke.Thickness = 1
+SearchStroke.Transparency = 0.4
+SearchStroke.Parent = SearchFrame
+
+local SearchBox = Instance.new("TextBox")
+SearchBox.Size = UDim2.new(1, -20, 1, 0)
+SearchBox.Position = UDim2.new(0, 18, 0, 0)
+SearchBox.BackgroundTransparency = 1
+SearchBox.PlaceholderText = "Search"
+SearchBox.Text = ""
+SearchBox.TextColor3 = Theme.Text
+SearchBox.PlaceholderColor3 = Theme.SubText
+SearchBox.TextSize = 11
+SearchBox.Font = Enum.Font.Gotham
+SearchBox.TextXAlignment = Enum.TextXAlignment.Left
+SearchBox.ClearTextOnFocus = false
+SearchBox.Parent = SearchFrame
+
+local SearchIcon = Instance.new("TextLabel")
+SearchIcon.Size = UDim2.new(0, 16, 0, 16)
+SearchIcon.Position = UDim2.new(0, 4, 0.5, -8)
+SearchIcon.BackgroundTransparency = 1
+SearchIcon.Text = "🔍"
+SearchIcon.TextSize = 10
+SearchIcon.TextColor3 = Theme.SubText
+SearchIcon.Parent = SearchFrame
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 22, 0, 22)
+MinBtn.Position = UDim2.new(1, -56, 0.5, -11)
+MinBtn.BackgroundColor3 = Theme.Panel
+MinBtn.Text = "—"
+MinBtn.TextColor3 = Theme.Text
+MinBtn.TextSize = 12
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.AutoButtonColor = false
+MinBtn.Parent = TitleBar
+Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(0, 4)
 
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 28, 0, 28)
-CloseBtn.Position = UDim2.new(1, -38, 0.5, -14)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(40, 35, 60)
+CloseBtn.Size = UDim2.new(0, 22, 0, 22)
+CloseBtn.Position = UDim2.new(1, -30, 0.5, -11)
+CloseBtn.BackgroundColor3 = Theme.Panel
 CloseBtn.Text = "✕"
-CloseBtn.TextColor3 = Color3.fromRGB(230, 220, 255)
-CloseBtn.TextSize = 13
+CloseBtn.TextColor3 = Theme.Text
+CloseBtn.TextSize = 11
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.AutoButtonColor = false
 CloseBtn.Parent = TitleBar
-Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
 
--- SIDEBAR
+-- ======================== SIDEBAR ========================
 local Sidebar = Instance.new("Frame")
-Sidebar.Name = "Sidebar"
-Sidebar.Size = UDim2.new(0, 108, 1, -56)
-Sidebar.Position = UDim2.new(0, 8, 0, 48)
-Sidebar.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
-Sidebar.BackgroundTransparency = 0.35
+Sidebar.Size = UDim2.new(0, 108, 1, -46)
+Sidebar.Position = UDim2.new(0, 8, 0, 40)
+Sidebar.BackgroundColor3 = Theme.Panel
+Sidebar.BackgroundTransparency = 0.25
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = MainFrame
-Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 6)
 
 local SidebarStroke = Instance.new("UIStroke")
-SidebarStroke.Color = Color3.fromRGB(130, 80, 255)
+SidebarStroke.Color = Theme.Border
 SidebarStroke.Thickness = 1
-SidebarStroke.Transparency = 0.7
+SidebarStroke.Transparency = 0.5
 SidebarStroke.Parent = Sidebar
 
 local SidebarLayout = Instance.new("UIListLayout")
-SidebarLayout.Padding = UDim.new(0, 4)
+SidebarLayout.Padding = UDim.new(0, 3)
 SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
-SidebarLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-SidebarLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 SidebarLayout.Parent = Sidebar
 
-local SidebarPadding = Instance.new("UIPadding")
-SidebarPadding.PaddingTop = UDim.new(0, 8)
-SidebarPadding.PaddingLeft = UDim.new(0, 6)
-SidebarPadding.PaddingRight = UDim.new(0, 6)
-SidebarPadding.Parent = Sidebar
+local SidebarPad = Instance.new("UIPadding")
+SidebarPad.PaddingTop = UDim.new(0, 6)
+SidebarPad.PaddingLeft = UDim.new(0, 4)
+SidebarPad.PaddingRight = UDim.new(0, 4)
+SidebarPad.Parent = Sidebar
 
--- CONTENT AREA
+-- ======================== CONTENT AREA ========================
 local ContentArea = Instance.new("Frame")
-ContentArea.Name = "ContentArea"
-ContentArea.Size = UDim2.new(1, -128, 1, -56)
-ContentArea.Position = UDim2.new(0, 120, 0, 48)
-ContentArea.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
-ContentArea.BackgroundTransparency = 0.5
+ContentArea.Size = UDim2.new(1, -124, 1, -46)
+ContentArea.Position = UDim2.new(0, 116, 0, 40)
+ContentArea.BackgroundColor3 = Theme.Bg
+ContentArea.BackgroundTransparency = 0.2
 ContentArea.BorderSizePixel = 0
 ContentArea.Parent = MainFrame
-Instance.new("UICorner", ContentArea).CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", ContentArea).CornerRadius = UDim.new(0, 6)
 
 local ContentStroke = Instance.new("UIStroke")
-ContentStroke.Color = Color3.fromRGB(130, 80, 255)
+ContentStroke.Color = Theme.Border
 ContentStroke.Thickness = 1
-ContentStroke.Transparency = 0.75
+ContentStroke.Transparency = 0.55
 ContentStroke.Parent = ContentArea
 
--- TABS
+-- ======================== TABS ========================
 local tabs = {}
+local allSearchableFrames = {}
+
 local function createTab(tabName, icon, order)
     local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, 0, 0, 38)
-    button.BackgroundColor3 = Color3.fromRGB(30, 28, 44)
-    button.BackgroundTransparency = 0.35
-    button.Text = icon .. "  " .. tabName
-    button.TextColor3 = Color3.fromRGB(180, 170, 210)
+    button.Size = UDim2.new(1, 0, 0, 28)
+    button.BackgroundColor3 = Theme.Row
+    button.BackgroundTransparency = 0.3
+    button.Text = " " .. icon .. "  " .. tabName
+    button.TextColor3 = Theme.SubText
     button.TextSize = 11
-    button.Font = Enum.Font.GothamBold
+    button.Font = Enum.Font.GothamMedium
+    button.TextXAlignment = Enum.TextXAlignment.Left
     button.AutoButtonColor = false
     button.LayoutOrder = order
     button.Parent = Sidebar
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 4)
 
     local content = Instance.new("ScrollingFrame")
-    content.Size = UDim2.new(1, -16, 1, -16)
-    content.Position = UDim2.new(0, 8, 0, 8)
+    content.Size = UDim2.new(1, -12, 1, -12)
+    content.Position = UDim2.new(0, 6, 0, 6)
     content.BackgroundTransparency = 1
     content.BorderSizePixel = 0
     content.ScrollBarThickness = 3
-    content.ScrollBarImageColor3 = Color3.fromRGB(130, 80, 255)
+    content.ScrollBarImageColor3 = Theme.Accent
     content.CanvasSize = UDim2.new(0, 0, 0, 0)
     content.AutomaticCanvasSize = Enum.AutomaticSize.Y
     content.Visible = false
     content.Parent = ContentArea
 
     local listLayout = Instance.new("UIListLayout")
-    listLayout.Padding = UDim.new(0, 6)
+    listLayout.Padding = UDim.new(0, 4)
     listLayout.SortOrder = Enum.SortOrder.LayoutOrder
     listLayout.Parent = content
 
@@ -255,66 +307,66 @@ local function createTab(tabName, icon, order)
     button.MouseButton1Click:Connect(function()
         for _, t in pairs(tabs) do
             t.content.Visible = false
-            t.button.BackgroundColor3 = Color3.fromRGB(30, 28, 44)
-            t.button.TextColor3 = Color3.fromRGB(180, 170, 210)
+            t.button.BackgroundColor3 = Theme.Row
+            t.button.BackgroundTransparency = 0.3
+            t.button.TextColor3 = Theme.SubText
         end
         content.Visible = true
-        button.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-        button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        button.BackgroundColor3 = Theme.AccentDim
+        button.BackgroundTransparency = 0.2
+        button.TextColor3 = Theme.Accent
     end)
     return content
 end
 
-local aimbotTab = createTab("Aimbot", "🎯", 1)
-local silentTab = createTab("Silent", "🎯", 2)
-local espTab = createTab("ESP", "👁", 3)
-local colorTab = createTab("Renk", "🎨", 4)
-local settingsTab = createTab("Config", "⚙", 5)
+local combatTab = createTab("Combat", "⚔", 1)
+local visualsTab = createTab("Visuals", "👁", 2)
+local miscTab = createTab("Misc", "⚙", 3)
+local colorTab = createTab("Colors", "🎨", 4)
+local settingsTab = createTab("Settings", "💾", 5)
 local infoTab = createTab("Info", "ℹ", 6)
 
-tabs["Aimbot"].content.Visible = true
-tabs["Aimbot"].button.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-tabs["Aimbot"].button.TextColor3 = Color3.fromRGB(255, 255, 255)
+tabs["Combat"].content.Visible = true
+tabs["Combat"].button.BackgroundColor3 = Theme.AccentDim
+tabs["Combat"].button.TextColor3 = Theme.Accent
 
--- TOGGLE BTN
+-- ======================== TOGGLE BTN ========================
 local ToggleBtn = Instance.new("TextButton")
-ToggleBtn.Size = UDim2.new(0, 96, 0, 36)
+ToggleBtn.Size = UDim2.new(0, 96, 0, 34)
 ToggleBtn.Position = UDim2.new(0.5, -48, 0, 40)
-ToggleBtn.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
-ToggleBtn.BackgroundTransparency = 0.08
+ToggleBtn.BackgroundColor3 = Theme.Bg
+ToggleBtn.BackgroundTransparency = 0.05
 ToggleBtn.Text = "🌙 MENU"
-ToggleBtn.TextColor3 = Color3.fromRGB(200, 170, 255)
+ToggleBtn.TextColor3 = Theme.Accent
 ToggleBtn.TextSize = 13
 ToggleBtn.Font = Enum.Font.GothamBold
 ToggleBtn.BorderSizePixel = 0
 ToggleBtn.AutoButtonColor = false
 ToggleBtn.Visible = false
 ToggleBtn.Parent = ScreenGui
-Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
-
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 6)
 local ToggleStroke = Instance.new("UIStroke")
-ToggleStroke.Color = Color3.fromRGB(130, 80, 255)
-ToggleStroke.Thickness = 1.2
-ToggleStroke.Transparency = 0.5
+ToggleStroke.Color = Theme.Accent
+ToggleStroke.Thickness = 1
+ToggleStroke.Transparency = 0.4
 ToggleStroke.Parent = ToggleBtn
 
--- FPS/MS
+-- ======================== FPS / MS ========================
 local InfoPanel = Instance.new("Frame")
-InfoPanel.Size = UDim2.new(0, 180, 0, 30)
-InfoPanel.Position = UDim2.new(1, -190, 0, 10)
-InfoPanel.BackgroundColor3 = Color3.fromRGB(16, 14, 26)
-InfoPanel.BackgroundTransparency = 0.25
+InfoPanel.Size = UDim2.new(0, 170, 0, 26)
+InfoPanel.Position = UDim2.new(1, -180, 0, 10)
+InfoPanel.BackgroundColor3 = Theme.Bg
+InfoPanel.BackgroundTransparency = 0.2
 InfoPanel.BorderSizePixel = 0
 InfoPanel.Parent = ScreenGui
-Instance.new("UICorner", InfoPanel).CornerRadius = UDim.new(0, 8)
-
+Instance.new("UICorner", InfoPanel).CornerRadius = UDim.new(0, 6)
 local InfoLabel = Instance.new("TextLabel")
-InfoLabel.Size = UDim2.new(1, -10, 1, 0)
-InfoLabel.Position = UDim2.new(0, 5, 0, 0)
+InfoLabel.Size = UDim2.new(1, -8, 1, 0)
+InfoLabel.Position = UDim2.new(0, 4, 0, 0)
 InfoLabel.BackgroundTransparency = 1
 InfoLabel.Text = "FPS: -- | MS: --"
-InfoLabel.TextColor3 = Color3.fromRGB(200, 170, 255)
-InfoLabel.TextSize = 13
+InfoLabel.TextColor3 = Theme.Accent
+InfoLabel.TextSize = 12
 InfoLabel.Font = Enum.Font.GothamBold
 InfoLabel.TextXAlignment = Enum.TextXAlignment.Center
 InfoLabel.Parent = InfoPanel
@@ -326,79 +378,52 @@ local dropdownSetters = {}
 local colorSetters = {}
 
 local function MakeSection(parent, text)
-    local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, 26)
-    Frame.BackgroundTransparency = 1
-    Frame.LayoutOrder = #parent:GetChildren()
-    Frame.Parent = parent
-
-    local Bar = Instance.new("Frame")
-    Bar.Size = UDim2.new(0, 3, 1, -6)
-    Bar.Position = UDim2.new(0, 4, 0, 3)
-    Bar.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-    Bar.BorderSizePixel = 0
-    Bar.Parent = Frame
-    Instance.new("UICorner", Bar).CornerRadius = UDim.new(1, 0)
-
-    local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -16, 1, 0)
-    Label.Position = UDim2.new(0, 14, 0, 0)
-    Label.BackgroundTransparency = 1
-    Label.Text = text
-    Label.TextColor3 = Color3.fromRGB(150, 120, 240)
-    Label.TextSize = 11
-    Label.Font = Enum.Font.GothamBold
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    Label.Parent = Frame
-    return Frame
+    local S = Instance.new("TextLabel")
+    S.Size = UDim2.new(1, 0, 0, 20)
+    S.BackgroundTransparency = 1
+    S.Text = "  " .. text
+    S.TextColor3 = Theme.SubText
+    S.TextSize = 10
+    S.Font = Enum.Font.GothamBold
+    S.TextXAlignment = Enum.TextXAlignment.Left
+    S.LayoutOrder = #parent:GetChildren()
+    S.Parent = parent
+    return S
 end
 
 local function MakeItem(parent, name, description, default, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, description and 52 or 32)
-    Frame.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+    Frame.Size = UDim2.new(1, 0, 0, 26)
+    Frame.BackgroundColor3 = Theme.Row
     Frame.BackgroundTransparency = 0.35
     Frame.BorderSizePixel = 0
     Frame.Parent = parent
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 4)
+    Frame.Name = "Ctrl_" .. name
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -50, 0, 20)
-    Label.Position = UDim2.new(0, 12, 0, 6)
+    Label.Size = UDim2.new(1, -55, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
     Label.BackgroundTransparency = 1
     Label.Text = name
-    Label.TextColor3 = Color3.fromRGB(225, 220, 240)
-    Label.TextSize = 12
-    Label.Font = Enum.Font.Gotham
+    Label.TextColor3 = Theme.Text
+    Label.TextSize = 11
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
-    if description then
-        local desc = Instance.new("TextLabel")
-        desc.Size = UDim2.new(1, -50, 0, 16)
-        desc.Position = UDim2.new(0, 12, 0, 28)
-        desc.BackgroundTransparency = 1
-        desc.Text = description
-        desc.TextColor3 = Color3.fromRGB(130, 125, 160)
-        desc.TextSize = 9
-        desc.Font = Enum.Font.Gotham
-        desc.TextXAlignment = Enum.TextXAlignment.Left
-        desc.TextWrapped = true
-        desc.Parent = Frame
-    end
-
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(0, 34, 0, 18)
-    Btn.Position = UDim2.new(1, -42, 0, 7)
-    Btn.BackgroundColor3 = default and Color3.fromRGB(130, 80, 255) or Color3.fromRGB(48, 44, 66)
+    Btn.Size = UDim2.new(0, 30, 0, 14)
+    Btn.Position = UDim2.new(1, -38, 0.5, -7)
+    Btn.BackgroundColor3 = default and Theme.Accent or Theme.Off
     Btn.Text = ""
     Btn.AutoButtonColor = false
     Btn.Parent = Frame
     Instance.new("UICorner", Btn).CornerRadius = UDim.new(1, 0)
 
     local Dot = Instance.new("Frame")
-    Dot.Size = UDim2.new(0, 14, 0, 14)
-    Dot.Position = default and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+    Dot.Size = UDim2.new(0, 10, 0, 10)
+    Dot.Position = default and UDim2.new(1, -12, 0.5, -5) or UDim2.new(0, 2, 0.5, -5)
     Dot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     Dot.BorderSizePixel = 0
     Dot.Parent = Btn
@@ -406,8 +431,8 @@ local function MakeItem(parent, name, description, default, callback)
 
     local state = default
     local function refresh()
-        Btn.BackgroundColor3 = state and Color3.fromRGB(130, 80, 255) or Color3.fromRGB(48, 44, 66)
-        Dot.Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
+        Btn.BackgroundColor3 = state and Theme.Accent or Theme.Off
+        Dot.Position = state and UDim2.new(1, -12, 0.5, -5) or UDim2.new(0, 2, 0.5, -5)
     end
     local function setState(newState)
         state = newState
@@ -416,62 +441,63 @@ local function MakeItem(parent, name, description, default, callback)
     end
     toggleSetters[name] = setState
     Btn.MouseButton1Click:Connect(function() setState(not state) end)
+
+    table.insert(allSearchableFrames, {frame = Frame, name = name:lower(), tab = parent})
     return Frame
 end
 
 local function MakeSlider(parent, name, description, min, max, default, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, description and 62 or 44)
-    Frame.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+    Frame.Size = UDim2.new(1, 0, 0, 34)
+    Frame.BackgroundColor3 = Theme.Row
     Frame.BackgroundTransparency = 0.35
     Frame.BorderSizePixel = 0
     Frame.Parent = parent
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 4)
+    Frame.Name = "Ctrl_" .. name
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -20, 0, 18)
-    Label.Position = UDim2.new(0, 12, 0, 4)
+    Label.Size = UDim2.new(0.6, -10, 0, 16)
+    Label.Position = UDim2.new(0, 10, 0, 2)
     Label.BackgroundTransparency = 1
-    Label.Text = name .. ": " .. tostring(default)
-    Label.TextColor3 = Color3.fromRGB(225, 220, 240)
+    Label.Text = name
+    Label.TextColor3 = Theme.Text
     Label.TextSize = 11
-    Label.Font = Enum.Font.Gotham
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
+    local ValueLbl = Instance.new("TextLabel")
+    ValueLbl.Size = UDim2.new(0.4, -10, 0, 16)
+    ValueLbl.Position = UDim2.new(0.6, 0, 0, 2)
+    ValueLbl.BackgroundTransparency = 1
+    ValueLbl.Text = tostring(default)
+    ValueLbl.TextColor3 = Theme.Accent
+    ValueLbl.TextSize = 10
+    ValueLbl.Font = Enum.Font.GothamBold
+    ValueLbl.TextXAlignment = Enum.TextXAlignment.Right
+    ValueLbl.Parent = Frame
+
     local Bar = Instance.new("Frame")
-    Bar.Size = UDim2.new(1, -24, 0, 5)
-    Bar.Position = UDim2.new(0, 12, 0, 26)
-    Bar.BackgroundColor3 = Color3.fromRGB(48, 44, 66)
+    Bar.Size = UDim2.new(1, -20, 0, 4)
+    Bar.Position = UDim2.new(0, 10, 0, 24)
+    Bar.BackgroundColor3 = Theme.Off
     Bar.BorderSizePixel = 0
     Bar.Parent = Frame
     Instance.new("UICorner", Bar).CornerRadius = UDim.new(1, 0)
 
     local Fill = Instance.new("Frame")
     Fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
-    Fill.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
+    Fill.BackgroundColor3 = Theme.Accent
     Fill.BorderSizePixel = 0
     Fill.Parent = Bar
     Instance.new("UICorner", Fill).CornerRadius = UDim.new(1, 0)
-
-    if description then
-        local desc = Instance.new("TextLabel")
-        desc.Size = UDim2.new(1, -24, 0, 14)
-        desc.Position = UDim2.new(0, 12, 0, 36)
-        desc.BackgroundTransparency = 1
-        desc.Text = description
-        desc.TextColor3 = Color3.fromRGB(130, 125, 160)
-        desc.TextSize = 9
-        desc.Font = Enum.Font.Gotham
-        desc.TextXAlignment = Enum.TextXAlignment.Left
-        desc.Parent = Frame
-    end
 
     local dragging = false
     local function setValByValue(value)
         local rel = math.clamp((value - min) / (max - min), 0, 1)
         Fill.Size = UDim2.new(rel, 0, 1, 0)
-        Label.Text = name .. ": " .. tostring(value)
+        ValueLbl.Text = tostring(value)
         if callback then callback(value) end
     end
     local function setVal(x)
@@ -497,54 +523,47 @@ local function MakeSlider(parent, name, description, min, max, default, callback
             dragging = false
         end
     end)
+
+    table.insert(allSearchableFrames, {frame = Frame, name = name:lower(), tab = parent})
     return Frame
 end
 
 local function MakeDropdown(parent, name, description, options, default, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, description and 52 or 36)
-    Frame.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+    Frame.Size = UDim2.new(1, 0, 0, 28)
+    Frame.BackgroundColor3 = Theme.Row
     Frame.BackgroundTransparency = 0.35
     Frame.BorderSizePixel = 0
     Frame.Parent = parent
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 4)
+    Frame.Name = "Ctrl_" .. name
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -100, 0, 20)
-    Label.Position = UDim2.new(0, 12, 0, 6)
+    Label.Size = UDim2.new(1, -100, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
     Label.BackgroundTransparency = 1
     Label.Text = name
-    Label.TextColor3 = Color3.fromRGB(225, 220, 240)
-    Label.TextSize = 12
-    Label.Font = Enum.Font.Gotham
+    Label.TextColor3 = Theme.Text
+    Label.TextSize = 11
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
-    if description then
-        local desc = Instance.new("TextLabel")
-        desc.Size = UDim2.new(1, -100, 0, 16)
-        desc.Position = UDim2.new(0, 12, 0, 30)
-        desc.BackgroundTransparency = 1
-        desc.Text = description
-        desc.TextColor3 = Color3.fromRGB(130, 125, 160)
-        desc.TextSize = 9
-        desc.Font = Enum.Font.Gotham
-        desc.TextXAlignment = Enum.TextXAlignment.Left
-        desc.TextWrapped = true
-        desc.Parent = Frame
-    end
-
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(0, 86, 0, 22)
-    Btn.Position = UDim2.new(1, -92, 0, 7)
-    Btn.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-    Btn.Text = default
-    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Btn.TextSize = 11
+    Btn.Size = UDim2.new(0, 82, 0, 18)
+    Btn.Position = UDim2.new(1, -88, 0.5, -9)
+    Btn.BackgroundColor3 = Theme.Panel
+    Btn.Text = default .. " ▾"
+    Btn.TextColor3 = Theme.Text
+    Btn.TextSize = 10
     Btn.Font = Enum.Font.GothamBold
     Btn.AutoButtonColor = false
     Btn.Parent = Frame
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 6)
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 4)
+    local bStroke = Instance.new("UIStroke")
+    bStroke.Color = Theme.Border
+    bStroke.Thickness = 1
+    bStroke.Parent = Btn
 
     local idx = 1
     for i, opt in ipairs(options) do
@@ -554,7 +573,7 @@ local function MakeDropdown(parent, name, description, options, default, callbac
         for i, opt in ipairs(options) do
             if opt == value then
                 idx = i
-                Btn.Text = value
+                Btn.Text = value .. " ▾"
                 if callback then callback(value) end
                 break
             end
@@ -564,51 +583,51 @@ local function MakeDropdown(parent, name, description, options, default, callbac
 
     Btn.MouseButton1Click:Connect(function()
         idx = (idx % #options) + 1
-        Btn.Text = options[idx]
+        Btn.Text = options[idx] .. " ▾"
         if callback then callback(options[idx]) end
     end)
+
+    table.insert(allSearchableFrames, {frame = Frame, name = name:lower(), tab = parent})
     return Frame
 end
 
--- COLOR PICKER (with hex input)
 local function MakeColorPicker(parent, name, defaultColor, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, 54)
-    Frame.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+    Frame.Size = UDim2.new(1, 0, 0, 46)
+    Frame.BackgroundColor3 = Theme.Row
     Frame.BackgroundTransparency = 0.35
     Frame.BorderSizePixel = 0
     Frame.Parent = parent
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 4)
+    Frame.Name = "Ctrl_" .. name
 
     local Label = Instance.new("TextLabel")
     Label.Size = UDim2.new(1, -80, 0, 18)
-    Label.Position = UDim2.new(0, 12, 0, 4)
+    Label.Position = UDim2.new(0, 10, 0, 4)
     Label.BackgroundTransparency = 1
     Label.Text = name
-    Label.TextColor3 = Color3.fromRGB(225, 220, 240)
+    Label.TextColor3 = Theme.Text
     Label.TextSize = 11
-    Label.Font = Enum.Font.Gotham
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
     local currentColor = defaultColor
-
-    -- Hex input
     local hexBox = Instance.new("TextBox")
-    hexBox.Size = UDim2.new(0, 62, 0, 18)
-    hexBox.Position = UDim2.new(1, -74, 0, 3)
-    hexBox.BackgroundColor3 = Color3.fromRGB(30, 28, 44)
+    hexBox.Size = UDim2.new(0, 60, 0, 16)
+    hexBox.Position = UDim2.new(1, -68, 0, 4)
+    hexBox.BackgroundColor3 = Theme.Panel
     hexBox.Text = "#" .. defaultColor:ToHex()
-    hexBox.TextColor3 = Color3.fromRGB(220, 220, 240)
-    hexBox.TextSize = 10
+    hexBox.TextColor3 = Theme.Accent
+    hexBox.TextSize = 9
     hexBox.Font = Enum.Font.GothamBold
     hexBox.ClearTextOnFocus = false
     hexBox.Parent = Frame
-    Instance.new("UICorner", hexBox).CornerRadius = UDim.new(0, 4)
+    Instance.new("UICorner", hexBox).CornerRadius = UDim.new(0, 3)
 
     local colorRow = Instance.new("Frame")
-    colorRow.Size = UDim2.new(1, -24, 0, 20)
-    colorRow.Position = UDim2.new(0, 12, 0, 26)
+    colorRow.Size = UDim2.new(1, -20, 0, 18)
+    colorRow.Position = UDim2.new(0, 10, 0, 22)
     colorRow.BackgroundTransparency = 1
     colorRow.Parent = Frame
 
@@ -625,7 +644,7 @@ local function MakeColorPicker(parent, name, defaultColor, callback)
 
     for _, preset in ipairs(PRESET_COLORS) do
         local swatch = Instance.new("TextButton")
-        swatch.Size = UDim2.new(0, 16, 0, 16)
+        swatch.Size = UDim2.new(0, 15, 0, 15)
         swatch.BackgroundColor3 = preset.color
         swatch.Text = ""
         swatch.AutoButtonColor = false
@@ -638,38 +657,40 @@ local function MakeColorPicker(parent, name, defaultColor, callback)
         local hex = hexBox.Text:gsub("#", "")
         if #hex == 6 and hex:match("^%x+$") then
             local ok, c = pcall(function() return Color3.fromHex(hex) end)
-            if ok then
-                applyColor(c)
-            else
-                hexBox.Text = "#" .. currentColor:ToHex()
-            end
+            if ok then applyColor(c) else hexBox.Text = "#" .. currentColor:ToHex() end
         else
             hexBox.Text = "#" .. currentColor:ToHex()
         end
     end)
 
     colorSetters[name] = applyColor
+    table.insert(allSearchableFrames, {frame = Frame, name = name:lower(), tab = parent})
     return Frame
 end
 
 local function MakeButton(parent, text, callback)
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(1, 0, 0, 32)
-    Btn.BackgroundColor3 = Color3.fromRGB(48, 40, 90)
+    Btn.Size = UDim2.new(1, 0, 0, 26)
+    Btn.BackgroundColor3 = Theme.Panel
     Btn.Text = text
-    Btn.TextColor3 = Color3.fromRGB(235, 225, 255)
-    Btn.TextSize = 12
+    Btn.TextColor3 = Theme.Text
+    Btn.TextSize = 11
     Btn.Font = Enum.Font.GothamBold
     Btn.AutoButtonColor = false
     Btn.LayoutOrder = #parent:GetChildren()
     Btn.Parent = parent
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 4)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Theme.Border
+    stroke.Thickness = 1
+    stroke.Parent = Btn
     Btn.MouseButton1Click:Connect(function()
-        Btn.BackgroundColor3 = Color3.fromRGB(130, 80, 255)
-        task.wait(0.15)
-        Btn.BackgroundColor3 = Color3.fromRGB(48, 40, 90)
+        Btn.BackgroundColor3 = Theme.Accent
+        task.wait(0.12)
+        Btn.BackgroundColor3 = Theme.Panel
         callback()
     end)
+    table.insert(allSearchableFrames, {frame = Btn, name = text:lower(), tab = parent})
     return Btn
 end
 
@@ -685,117 +706,137 @@ end)
 
 local function MakeKeybind(parent, name, defaultKey, callback)
     local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(1, 0, 0, 36)
-    Frame.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+    Frame.Size = UDim2.new(1, 0, 0, 26)
+    Frame.BackgroundColor3 = Theme.Row
     Frame.BackgroundTransparency = 0.35
     Frame.BorderSizePixel = 0
     Frame.Parent = parent
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 8)
+    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 4)
+    Frame.Name = "Ctrl_" .. name
 
     local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -100, 1, 0)
-    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.Size = UDim2.new(1, -90, 1, 0)
+    Label.Position = UDim2.new(0, 10, 0, 0)
     Label.BackgroundTransparency = 1
     Label.Text = name
-    Label.TextColor3 = Color3.fromRGB(225, 220, 240)
-    Label.TextSize = 12
-    Label.Font = Enum.Font.Gotham
+    Label.TextColor3 = Theme.Text
+    Label.TextSize = 11
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
     local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(0, 86, 0, 22)
-    Btn.Position = UDim2.new(1, -92, 0.5, -11)
-    Btn.BackgroundColor3 = Color3.fromRGB(70, 55, 120)
+    Btn.Size = UDim2.new(0, 72, 0, 18)
+    Btn.Position = UDim2.new(1, -78, 0.5, -9)
+    Btn.BackgroundColor3 = Theme.Panel
     Btn.Text = defaultKey.Name
-    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Btn.TextSize = 11
+    Btn.TextColor3 = Theme.Accent
+    Btn.TextSize = 10
     Btn.Font = Enum.Font.GothamBold
     Btn.AutoButtonColor = false
     Btn.Parent = Frame
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 6)
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 4)
 
     Btn.MouseButton1Click:Connect(function()
-        Btn.Text = "Press..."
-        Btn.BackgroundColor3 = Color3.fromRGB(180, 60, 180)
+        Btn.Text = "..."
         capturingKeybind = {
             callback = function(kc)
                 Btn.Text = kc.Name
-                Btn.BackgroundColor3 = Color3.fromRGB(70, 55, 120)
                 callback(kc)
             end
         }
     end)
+    table.insert(allSearchableFrames, {frame = Frame, name = name:lower(), tab = parent})
     return Btn
 end
 
--- ======================== TAB CONTENT ========================
-MakeSection(aimbotTab, "CAMERA AIMBOT")
-MakeItem(aimbotTab, "Aimbot Enabled", "Kamerayı hedefe yumuşakça döndürür", Config.Aimbot.Enabled, function(v) Config.Aimbot.Enabled = v end)
-MakeSlider(aimbotTab, "FOV", "Kamera aimbot hedef arama yarıçapı", 20, 1500, Config.Aimbot.FOV, function(v) Config.Aimbot.FOV = v end)
-MakeSlider(aimbotTab, "Smoothness %", "Kamera dönüş hızı (düşük=hızlı)", 1, 100, math.floor(Config.Aimbot.Smoothness * 100), function(v) Config.Aimbot.Smoothness = v / 100 end)
-MakeDropdown(aimbotTab, "Aim Mode", "Her zaman veya sağ tıkta çalış", {"Always", "Hold RMB"}, Config.Aimbot.AimMode, function(v) Config.Aimbot.AimMode = v end)
-MakeDropdown(aimbotTab, "Target Part", "Nişan alınacak vücut bölgesi", {"Head", "Torso", "Closest"}, Config.Aimbot.TargetPart, function(v) Config.Aimbot.TargetPart = v end)
-MakeDropdown(aimbotTab, "FOV Shape", "Görsel FOV çerçeve şekli", {"Circle", "Square"}, Config.Aimbot.FOVShape, function(v) Config.Aimbot.FOVShape = v end)
-MakeItem(aimbotTab, "Team Check", "Aynı takımdakileri hedef almaz", Config.Aimbot.TeamCheck, function(v) Config.Aimbot.TeamCheck = v end)
-MakeItem(aimbotTab, "Wall Check", "Duvar arkasındakileri görmez", Config.Aimbot.WallCheck, function(v) Config.Aimbot.WallCheck = v end)
-MakeSlider(aimbotTab, "Max Distance", "Hedef arama maksimum mesafe", 100, 5000, Config.Aimbot.MaxDistance, function(v) Config.Aimbot.MaxDistance = v end)
+-- ======================== SEARCH FILTER ========================
+SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local q = SearchBox.Text:lower():gsub("%s+", "")
+    if q == "" then
+        for _, item in ipairs(allSearchableFrames) do
+            item.frame.Visible = true
+        end
+        return
+    end
+    local firstMatchTab = nil
+    for _, item in ipairs(allSearchableFrames) do
+        local match = item.name:find(q, 1, true) ~= nil
+        item.frame.Visible = match
+        if match and not firstMatchTab then
+            for tabName, tabData in pairs(tabs) do
+                if tabData.content == item.tab then firstMatchTab = tabName break end
+            end
+        end
+    end
+    if firstMatchTab then
+        tabs[firstMatchTab].button.MouseButton1Click:Fire()
+    end
+end)
 
-MakeSection(silentTab, "SILENT AIM (PC)")
-MakeItem(silentTab, "Silent Aim Enabled", "Mermiyi hedefe yönlendirir", Config.SilentAim.Enabled, function(v) Config.SilentAim.Enabled = v end)
-MakeDropdown(silentTab, "Mode", "On Shoot: ateş et, mermi hedefe gider", {"On Shoot", "Auto"}, Config.SilentAim.Mode, function(v) Config.SilentAim.Mode = v end)
-MakeDropdown(silentTab, "Ray Method", "Oyunun kullandığı raycast API", {"Auto", "Raycast", "FindPartOnRay", "FindPartOnRayWithIgnoreList", "FindPartOnRayWithWhitelist", "Mouse.Hit", "ViewportPointToRay"}, Config.SilentAim.RayMethod, function(v) Config.SilentAim.RayMethod = v end)
-MakeDropdown(silentTab, "Target Part", "Merminin yönlendirileceği bölge", {"Head", "Torso", "Closest"}, Config.SilentAim.TargetPart, function(v) Config.SilentAim.TargetPart = v end)
-MakeSlider(silentTab, "Silent FOV", "Hedef arama yarıçapı", 20, 1500, Config.SilentAim.FOV, function(v) Config.SilentAim.FOV = v end)
-MakeItem(silentTab, "Team Check", "Takım arkadaşlarını atla", Config.SilentAim.TeamCheck, function(v) Config.SilentAim.TeamCheck = v end)
-MakeItem(silentTab, "Wall Check", "Duvar arkasındakileri atla", Config.SilentAim.WallCheck, function(v) Config.SilentAim.WallCheck = v end)
-MakeSlider(silentTab, "Max Distance", "Maksimum hedef mesafesi", 100, 5000, Config.SilentAim.MaxDistance, function(v) Config.SilentAim.MaxDistance = v end)
-MakeSlider(silentTab, "Auto Fire Delay", "Auto modda atış aralığı (ms)", 100, 1000, math.floor(Config.SilentAim.AutoFireDelay * 1000), function(v) Config.SilentAim.AutoFireDelay = v / 1000 end)
-MakeSlider(silentTab, "Hit Chance %", "İsabet olasılığı (100=her zaman)", 0, 100, Config.SilentAim.HitChance, function(v) Config.SilentAim.HitChance = v end)
-MakeItem(silentTab, "Prediction", "Hareketli hedefe önceden nişan al", Config.SilentAim.Prediction, function(v) Config.SilentAim.Prediction = v end)
-MakeSlider(silentTab, "Prediction Amount", "Prediction çarpanı x100", 0, 100, math.floor(Config.SilentAim.PredictionAmount * 100), function(v) Config.SilentAim.PredictionAmount = v / 100 end)
+-- ======================== TAB CONTENTS ========================
+MakeSection(combatTab, "Combat / Aimbot")
+MakeItem(combatTab, "Aimbot Enabled", "", Config.Aimbot.Enabled, function(v) Config.Aimbot.Enabled = v end)
+MakeSlider(combatTab, "FOV Radius", "", 20, 1500, Config.Aimbot.FOV, function(v) Config.Aimbot.FOV = v end)
+MakeSlider(combatTab, "Smoothness %", "", 1, 100, math.floor(Config.Aimbot.Smoothness * 100), function(v) Config.Aimbot.Smoothness = v / 100 end)
+MakeDropdown(combatTab, "Aim Mode", "", {"Always", "Hold RMB"}, Config.Aimbot.AimMode, function(v) Config.Aimbot.AimMode = v end)
+MakeDropdown(combatTab, "Aim Part", "", {"Head", "Torso", "Closest"}, Config.Aimbot.TargetPart, function(v) Config.Aimbot.TargetPart = v end)
+MakeDropdown(combatTab, "FOV Shape", "", {"Circle", "Square"}, Config.Aimbot.FOVShape, function(v) Config.Aimbot.FOVShape = v end)
+MakeItem(combatTab, "Team Check", "", Config.Aimbot.TeamCheck, function(v) Config.Aimbot.TeamCheck = v end)
+MakeItem(combatTab, "Wall Check", "", Config.Aimbot.WallCheck, function(v) Config.Aimbot.WallCheck = v end)
+MakeSlider(combatTab, "Max Distance", "", 100, 5000, Config.Aimbot.MaxDistance, function(v) Config.Aimbot.MaxDistance = v end)
 
-MakeSection(espTab, "ESP (HIGHLIGHT)")
-MakeItem(espTab, "ESP Enabled", "Tüm ESP özelliklerini aç/kapat", Config.ESP.Enabled, function(v) Config.ESP.Enabled = v end)
-MakeItem(espTab, "Highlight", "Karakterin etrafında renkli glow", Config.ESP.Highlight, function(v) Config.ESP.Highlight = v end)
-MakeItem(espTab, "Visibility Check", "Duvar arkası kırmızı, görünür yeşil", Config.ESP.VisibilityCheck, function(v) Config.ESP.VisibilityCheck = v end)
-MakeItem(espTab, "Name", "Oyuncu ismini göster", Config.ESP.Name, function(v) Config.ESP.Name = v end)
-MakeItem(espTab, "Distance", "Oyuncuya olan mesafeyi göster", Config.ESP.Distance, function(v) Config.ESP.Distance = v end)
-MakeItem(espTab, "Health Bar (side)", "Gövdenin yanında ince dikey can barı", Config.ESP.Health, function(v) Config.ESP.Health = v end)
-MakeItem(espTab, "Team Check", "Takım arkadaşlarını gizle", Config.ESP.TeamCheck, function(v) Config.ESP.TeamCheck = v end)
-MakeSlider(espTab, "Max Distance", "ESP gösterim mesafesi", 100, 5000, Config.ESP.MaxDistance, function(v) Config.ESP.MaxDistance = v end)
+MakeSection(combatTab, "Combat / Silent Aim")
+MakeItem(combatTab, "Silent Aim Enabled", "", Config.SilentAim.Enabled, function(v) Config.SilentAim.Enabled = v end)
+MakeDropdown(combatTab, "Silent Mode", "", {"On Shoot", "Auto"}, Config.SilentAim.Mode, function(v) Config.SilentAim.Mode = v end)
+MakeDropdown(combatTab, "Ray Method", "", {"Auto", "Raycast", "FindPartOnRay", "FindPartOnRayWithIgnoreList", "FindPartOnRayWithWhitelist", "Mouse.Hit", "ViewportPointToRay"}, Config.SilentAim.RayMethod, function(v) Config.SilentAim.RayMethod = v end)
+MakeDropdown(combatTab, "Silent Part", "", {"Head", "Torso", "Closest"}, Config.SilentAim.TargetPart, function(v) Config.SilentAim.TargetPart = v end)
+MakeSlider(combatTab, "Silent FOV", "", 20, 1500, Config.SilentAim.FOV, function(v) Config.SilentAim.FOV = v end)
+MakeItem(combatTab, "Silent Team Check", "", Config.SilentAim.TeamCheck, function(v) Config.SilentAim.TeamCheck = v end)
+MakeItem(combatTab, "Silent Wall Check", "", Config.SilentAim.WallCheck, function(v) Config.SilentAim.WallCheck = v end)
+MakeSlider(combatTab, "Silent Max Distance", "", 100, 5000, Config.SilentAim.MaxDistance, function(v) Config.SilentAim.MaxDistance = v end)
+MakeSlider(combatTab, "Auto Fire Delay", "", 100, 1000, math.floor(Config.SilentAim.AutoFireDelay * 1000), function(v) Config.SilentAim.AutoFireDelay = v / 1000 end)
+MakeSlider(combatTab, "Hit Chance %", "", 0, 100, Config.SilentAim.HitChance, function(v) Config.SilentAim.HitChance = v end)
+MakeItem(combatTab, "Prediction", "", Config.SilentAim.Prediction, function(v) Config.SilentAim.Prediction = v end)
+MakeSlider(combatTab, "Prediction Amount", "", 0, 100, math.floor(Config.SilentAim.PredictionAmount * 100), function(v) Config.SilentAim.PredictionAmount = v / 100 end)
 
-MakeSection(colorTab, "FOV RENKLERİ")
+MakeSection(visualsTab, "Visuals / ESP (Photo Style)")
+MakeItem(visualsTab, "ESP Enabled", "", Config.ESP.Enabled, function(v) Config.ESP.Enabled = v end)
+MakeItem(visualsTab, "Box", "", Config.ESP.Box, function(v) Config.ESP.Box = v end)
+MakeItem(visualsTab, "Highlight", "", Config.ESP.Highlight, function(v) Config.ESP.Highlight = v end)
+MakeItem(visualsTab, "Visibility Check", "", Config.ESP.VisibilityCheck, function(v) Config.ESP.VisibilityCheck = v end)
+MakeItem(visualsTab, "Name", "", Config.ESP.Name, function(v) Config.ESP.Name = v end)
+MakeItem(visualsTab, "Distance", "", Config.ESP.Distance, function(v) Config.ESP.Distance = v end)
+MakeItem(visualsTab, "Health Bar", "", Config.ESP.Health, function(v) Config.ESP.Health = v end)
+MakeItem(visualsTab, "Team Check", "", Config.ESP.TeamCheck, function(v) Config.ESP.TeamCheck = v end)
+MakeSlider(visualsTab, "ESP Max Distance", "", 100, 5000, Config.ESP.MaxDistance, function(v) Config.ESP.MaxDistance = v end)
+
+MakeSection(miscTab, "Misc / 360 Spin")
+MakeItem(miscTab, "Spin 360 Enabled", "", Config.Extra.Spin, function(v) Config.Extra.Spin = v end)
+MakeSlider(miscTab, "Spin Speed", "", 60, 2000, Config.Extra.SpinSpeed, function(v) Config.Extra.SpinSpeed = v end)
+MakeKeybind(miscTab, "Spin Keybind", Config.Extra.SpinKeybind, function(kc) Config.Extra.SpinKeybind = kc end)
+MakeItem(miscTab, "Anti-AFK", "", Config.Extra.AntiAFK, function(v) Config.Extra.AntiAFK = v end)
+
+MakeSection(colorTab, "Colors / FOV")
 MakeColorPicker(colorTab, "Aimbot FOV", Config.Aimbot.FOVColor, function(c) Config.Aimbot.FOVColor = c end)
 MakeColorPicker(colorTab, "Silent FOV", Config.SilentAim.FOVColor, function(c) Config.SilentAim.FOVColor = c end)
-
-MakeSection(colorTab, "ESP RENKLERİ")
+MakeSection(colorTab, "Colors / ESP")
+MakeColorPicker(colorTab, "ESP Box Color", Config.ESP.BoxColor, function(c) Config.ESP.BoxColor = c end)
 MakeColorPicker(colorTab, "Highlight Fill", Config.ESP.HighlightColor, function(c) Config.ESP.HighlightColor = c end)
 MakeColorPicker(colorTab, "Highlight Outline", Config.ESP.OutlineColor, function(c) Config.ESP.OutlineColor = c end)
 MakeColorPicker(colorTab, "Visible Color", Config.ESP.VisibleColor, function(c) Config.ESP.VisibleColor = c end)
 MakeColorPicker(colorTab, "Not Visible Color", Config.ESP.NotVisibleColor, function(c) Config.ESP.NotVisibleColor = c end)
 MakeColorPicker(colorTab, "Health Border", Config.ESP.HealthBorderColor, function(c) Config.ESP.HealthBorderColor = c end)
 
-MakeSection(settingsTab, "360 SPIN")
-MakeItem(settingsTab, "Spin 360 Enabled", "Karakteri kendi etrafında döndür (kamera sabit)", Config.Extra.Spin, function(v) Config.Extra.Spin = v end)
-MakeSlider(settingsTab, "Spin Speed (deg/s)", "Saniyedeki dönüş açısı (720 = 2 tur/sn)", 60, 2000, Config.Extra.SpinSpeed, function(v) Config.Extra.SpinSpeed = v end)
-MakeKeybind(settingsTab, "Spin Toggle Key", Config.Extra.SpinKeybind, function(kc) Config.Extra.SpinKeybind = kc end)
-
-MakeSection(settingsTab, "KEYBINDS")
-MakeKeybind(settingsTab, "ESP Toggle", Config.Extra.ESPKeybind, function(kc) Config.Extra.ESPKeybind = kc end)
-MakeKeybind(settingsTab, "Aimbot Toggle", Config.Extra.AimbotKeybind, function(kc) Config.Extra.AimbotKeybind = kc end)
-MakeKeybind(settingsTab, "Silent Toggle", Config.Extra.SilentKeybind, function(kc) Config.Extra.SilentKeybind = kc end)
-
-MakeSection(settingsTab, "EXTRA")
-MakeItem(settingsTab, "Anti-AFK", "20 dakikada bir input gönderir", Config.Extra.AntiAFK, function(v) Config.Extra.AntiAFK = v end)
+MakeSection(settingsTab, "Settings / Keybinds")
+MakeKeybind(settingsTab, "ESP Toggle Key", Config.Extra.ESPKeybind, function(kc) Config.Extra.ESPKeybind = kc end)
+MakeKeybind(settingsTab, "Aimbot Toggle Key", Config.Extra.AimbotKeybind, function(kc) Config.Extra.AimbotKeybind = kc end)
+MakeKeybind(settingsTab, "Silent Toggle Key", Config.Extra.SilentKeybind, function(kc) Config.Extra.SilentKeybind = kc end)
 
 -- ======================== CONFIG SAVE/LOAD ========================
 local selectedSlot = "Slot 1"
-
-MakeSection(settingsTab, "CONFIG (3 SLOT)")
-MakeDropdown(settingsTab, "Config Slot", "Kayıt/yükleme için slot seç", {"Slot 1", "Slot 2", "Slot 3"}, "Slot 1", function(v)
-    selectedSlot = v
-end)
+MakeSection(settingsTab, "Settings / Config (3 Slot)")
+MakeDropdown(settingsTab, "Config Slot", "", {"Slot 1", "Slot 2", "Slot 3"}, "Slot 1", function(v) selectedSlot = v end)
 
 local function encodeConfig()
     local copy = {}
@@ -823,14 +864,10 @@ local function decodeConfig(data)
                 if type(v) == "table" and v.__type == "Color3" then
                     Config[section][k] = Color3.fromHex(v.hex)
                 elseif type(v) == "table" and v.__type == "EnumItem" then
-                    local ok = pcall(function()
-                        Config[section][k] = Enum.KeyCode[v.name]
-                    end)
+                    local ok = pcall(function() Config[section][k] = Enum.KeyCode[v.name] end)
                     if not ok then Config[section][k] = v end
                 else
-                    if Config[section][k] ~= nil then
-                        Config[section][k] = v
-                    end
+                    if Config[section][k] ~= nil then Config[section][k] = v end
                 end
             end
         end
@@ -842,11 +879,12 @@ local function syncAllUI()
         ["Aimbot Enabled"] = Config.Aimbot.Enabled,
         ["Silent Aim Enabled"] = Config.SilentAim.Enabled,
         ["ESP Enabled"] = Config.ESP.Enabled,
+        ["Box"] = Config.ESP.Box,
         ["Highlight"] = Config.ESP.Highlight,
         ["Visibility Check"] = Config.ESP.VisibilityCheck,
         ["Name"] = Config.ESP.Name,
         ["Distance"] = Config.ESP.Distance,
-        ["Health Bar (side)"] = Config.ESP.Health,
+        ["Health Bar"] = Config.ESP.Health,
         ["Prediction"] = Config.SilentAim.Prediction,
         ["Anti-AFK"] = Config.Extra.AntiAFK,
         ["Spin 360 Enabled"] = Config.Extra.Spin,
@@ -854,67 +892,58 @@ local function syncAllUI()
     for name, val in pairs(syncToggle) do
         if toggleSetters[name] then toggleSetters[name](val) end
     end
-
-    if sliderSetters["FOV"] then sliderSetters["FOV"](Config.Aimbot.FOV) end
+    if sliderSetters["FOV Radius"] then sliderSetters["FOV Radius"](Config.Aimbot.FOV) end
     if sliderSetters["Smoothness %"] then sliderSetters["Smoothness %"](math.floor(Config.Aimbot.Smoothness * 100)) end
     if sliderSetters["Max Distance"] then sliderSetters["Max Distance"](Config.Aimbot.MaxDistance) end
     if sliderSetters["Silent FOV"] then sliderSetters["Silent FOV"](Config.SilentAim.FOV) end
     if sliderSetters["Hit Chance %"] then sliderSetters["Hit Chance %"](Config.SilentAim.HitChance) end
     if sliderSetters["Auto Fire Delay"] then sliderSetters["Auto Fire Delay"](math.floor(Config.SilentAim.AutoFireDelay * 1000)) end
     if sliderSetters["Prediction Amount"] then sliderSetters["Prediction Amount"](math.floor(Config.SilentAim.PredictionAmount * 100)) end
-    if sliderSetters["Spin Speed (deg/s)"] then sliderSetters["Spin Speed (deg/s)"](Config.Extra.SpinSpeed) end
-
+    if sliderSetters["Spin Speed"] then sliderSetters["Spin Speed"](Config.Extra.SpinSpeed) end
     if dropdownSetters["Aim Mode"] then dropdownSetters["Aim Mode"](Config.Aimbot.AimMode) end
-    if dropdownSetters["Target Part"] then dropdownSetters["Target Part"](Config.Aimbot.TargetPart) end
+    if dropdownSetters["Aim Part"] then dropdownSetters["Aim Part"](Config.Aimbot.TargetPart) end
     if dropdownSetters["FOV Shape"] then dropdownSetters["FOV Shape"](Config.Aimbot.FOVShape) end
-    if dropdownSetters["Mode"] then dropdownSetters["Mode"](Config.SilentAim.Mode) end
+    if dropdownSetters["Silent Mode"] then dropdownSetters["Silent Mode"](Config.SilentAim.Mode) end
     if dropdownSetters["Ray Method"] then dropdownSetters["Ray Method"](Config.SilentAim.RayMethod) end
 end
 
 MakeButton(settingsTab, "💾 Save Config", function()
-    if not hasFileIO then warn("[Moon] writefile yok") return end
+    if not hasFileIO then return end
     local slotNum = string.match(selectedSlot, "%d+")
-    local fileName = "moon_v14_slot" .. slotNum .. ".json"
-    local ok, err = pcall(function()
-        writefile(fileName, HttpService:JSONEncode(encodeConfig()))
-    end)
-    if ok then print("[Moon] Config saved: " .. fileName)
-    else warn("[Moon] Save failed: " .. tostring(err)) end
+    local fileName = "moon_v15_slot" .. slotNum .. ".json"
+    pcall(function() writefile(fileName, HttpService:JSONEncode(encodeConfig())) end)
 end)
 
 MakeButton(settingsTab, "📂 Load Config", function()
-    if not hasFileIO then warn("[Moon] readfile yok") return end
+    if not hasFileIO then return end
     local slotNum = string.match(selectedSlot, "%d+")
-    local fileName = "moon_v14_slot" .. slotNum .. ".json"
-    if not isfile(fileName) then warn("[Moon] Dosya yok: " .. fileName) return end
-    local ok, err = pcall(function()
-        local data = HttpService:JSONDecode(readfile(fileName))
-        decodeConfig(data)
+    local fileName = "moon_v15_slot" .. slotNum .. ".json"
+    if not isfile(fileName) then return end
+    pcall(function()
+        decodeConfig(HttpService:JSONDecode(readfile(fileName)))
         syncAllUI()
     end)
-    if ok then print("[Moon] Config loaded: " .. fileName)
-    else warn("[Moon] Load failed: " .. tostring(err)) end
 end)
 
-MakeSection(infoTab, "SYSTEM")
+-- ======================== INFO TAB ========================
+MakeSection(infoTab, "System / Info")
 local sysLbl = Instance.new("TextLabel")
-sysLbl.Size = UDim2.new(1, 0, 0, 150)
-sysLbl.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+sysLbl.Size = UDim2.new(1, 0, 0, 130)
+sysLbl.BackgroundColor3 = Theme.Row
 sysLbl.BackgroundTransparency = 0.35
-sysLbl.Text = "Moon v14 — Spin + Visibility\n" ..
+sysLbl.Text = "Moon v15 — Angel Hub Style\n" ..
     "Drawing: " .. (hasDrawing and "✓" or "✗") .. "\n" ..
     "Hook: " .. (hasHook and "✓" or "✗") .. "\n" ..
     "checkcaller: " .. (hasCheckCaller and "✓" or "✗") .. "\n" ..
     "File I/O: " .. (hasFileIO and "✓" or "✗") .. "\n" ..
-    "mouse1click: " .. (hasMouse1Click and "✓" or "✗") .. "\n" ..
-    "ESP: 8 FPS | LOS: 5 Hz | Silent: 20 Hz"
-sysLbl.TextColor3 = Color3.fromRGB(200, 190, 220)
+    "mouse1click: " .. (hasMouse1Click and "✓" or "✗")
+sysLbl.TextColor3 = Theme.Text
 sysLbl.TextSize = 11
 sysLbl.Font = Enum.Font.Gotham
 sysLbl.TextXAlignment = Enum.TextXAlignment.Left
 sysLbl.TextWrapped = true
 sysLbl.Parent = infoTab
-Instance.new("UICorner", sysLbl).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", sysLbl).CornerRadius = UDim.new(0, 4)
 
 -- ======================== DRAG ========================
 local dragStart, startPos
@@ -934,14 +963,14 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- TOGGLE BTN
+-- TOGGLE BTN DRAG
 local toggleDrag, toggleStartPos, toggleClickPos
 ToggleBtn.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         toggleClickPos = input.Position
         toggleStartPos = ToggleBtn.Position
         toggleDrag = input.Position
-        ToggleBtn.BackgroundColor3 = Color3.fromRGB(60, 40, 100)
+        ToggleBtn.BackgroundColor3 = Theme.AccentDim
     end
 end)
 UserInputService.InputChanged:Connect(function(input)
@@ -952,7 +981,7 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        ToggleBtn.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
+        ToggleBtn.BackgroundColor3 = Theme.Bg
         if toggleClickPos then
             local dist = (input.Position - toggleClickPos).Magnitude
             if dist < 10 then
@@ -965,26 +994,28 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
+MinBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    ToggleBtn.Visible = true
+end)
 CloseBtn.MouseButton1Click:Connect(function()
     MainFrame.Visible = false
     ToggleBtn.Visible = true
 end)
 
--- HELPERS
+-- ======================== HELPERS ========================
 local function getCam() return Workspace.CurrentCamera end
 local function sameTeam(player, checkEnabled)
     if not checkEnabled then return false end
     if player.Team == nil or LocalPlayer.Team == nil then return false end
     return player.Team == LocalPlayer.Team
 end
-
 local function worldToScreen(pos, cam)
     local c = cam or getCam()
     if not c then return Vector2.zero, false end
     local screen, onScreen = c:WorldToViewportPoint(pos)
     return Vector2.new(screen.X, screen.Y), onScreen
 end
-
 local function getFovRadius(fov)
     local cam = getCam()
     if not cam then return 0 end
@@ -994,7 +1025,6 @@ end
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
-
 local function hasLOS(char, targetPart)
     if not char or not targetPart then return false end
     local filter = { char }
@@ -1013,7 +1043,6 @@ UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton2 then rmbHeld = false end
 end)
 
--- KEYBIND HANDLERS
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed or capturingKeybind then return end
     if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
@@ -1028,9 +1057,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
     end
 end)
 
--- CHARACTER CACHE
+-- ======================== CHARACTER CACHE ========================
 local partsCache = {}
-
 local function refreshParts(player)
     local char = player.Character
     if not char then partsCache[player] = nil return end
@@ -1055,7 +1083,6 @@ local function watchPlayer(player)
         partsCache[player] = nil
     end)
 end
-
 for _, p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
 Players.PlayerAdded:Connect(watchPlayer)
 
@@ -1087,35 +1114,38 @@ RunService.RenderStepped:Connect(function(dt)
         end
         return
     end
-
-    if not spinHRP or not spinHRP.Parent then
-        updateSpinRefs()
-        return
-    end
-
+    if not spinHRP or not spinHRP.Parent then updateSpinRefs() return end
     if not spinActive then
         spinActive = true
         if spinHum then spinHum.AutoRotate = false end
     end
-
-    -- Save position, only rotate Y axis
     spinAngle = (spinAngle + math.rad(Config.Extra.SpinSpeed) * dt) % (2 * math.pi)
     spinHRP.CFrame = CFrame.new(spinHRP.Position) * CFrame.Angles(0, spinAngle, 0)
 end)
 
--- ======================== OPTIMIZED ESP ========================
+-- ======================== PHOTO-STYLE ESP ========================
 local ESPData = {}
 
 local function cleanupESP(player)
     local d = ESPData[player]
     if not d then return end
-    pcall(function() if d.hl then d.hl:Destroy() end end)
-    pcall(function() if d.bb then d.bb:Destroy() end end)
-    pcall(function() if d.healthGui then d.healthGui:Destroy() end end)
+    if d.hl then pcall(function() d.hl:Destroy() end) end
+    if d.bb then pcall(function() d.bb:Destroy() end) end
+    if d.healthGui then pcall(function() d.healthGui:Destroy() end) end
+    -- Drawing cleanup
+    for _, key in ipairs({"box", "hBg", "hFill", "name", "bottomBar", "bottomBg", "tracer"}) do
+        if d[key] then pcall(function() d[key]:Remove() end) end
+    end
     ESPData[player] = nil
 end
 
 local function createESP(player, char, head, hrp, hum)
+    local d = {
+        char = char, head = head, hrp = hrp, hum = hum,
+        lastDist = -1, lastPct = -1, lastVisCheck = 0, cachedVisible = false
+    }
+
+    -- Optional Highlight
     local hl = Instance.new("Highlight")
     hl.Name = "MoonESP_HL"
     hl.Adornee = char
@@ -1126,102 +1156,100 @@ local function createESP(player, char, head, hrp, hum)
     hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
     hl.Enabled = false
     hl.Parent = char
+    d.hl = hl
 
-    local bb = Instance.new("BillboardGui")
-    bb.Name = "MoonESP_BB"
-    bb.Adornee = head
-    bb.Size = UDim2.new(0, 160, 0, 42)
-    bb.StudsOffset = Vector3.new(0, 3.2, 0)
-    bb.AlwaysOnTop = true
-    bb.MaxDistance = 1000
-    bb.Enabled = false
-    bb.Parent = head
+    -- Fallback Billboard if no Drawing
+    if not hasDrawing then
+        local bb = Instance.new("BillboardGui")
+        bb.Name = "MoonESP_BB"
+        bb.Adornee = head
+        bb.Size = UDim2.new(0, 120, 0, 32)
+        bb.StudsOffset = Vector3.new(0, 2.8, 0)
+        bb.AlwaysOnTop = true
+        bb.MaxDistance = 1000
+        bb.Enabled = false
+        bb.Parent = head
+        d.bb = bb
 
-    local nameLbl = Instance.new("TextLabel")
-    nameLbl.Size = UDim2.new(1, 0, 0, 20)
-    nameLbl.BackgroundTransparency = 1
-    nameLbl.Text = player.Name
-    nameLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-    nameLbl.TextSize = 15
-    nameLbl.Font = Enum.Font.GothamBold
-    nameLbl.TextStrokeTransparency = 0.3
-    nameLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-    nameLbl.Parent = bb
+        local nameLbl = Instance.new("TextLabel")
+        nameLbl.Size = UDim2.new(1, 0, 0, 16)
+        nameLbl.BackgroundTransparency = 1
+        nameLbl.Text = player.Name
+        nameLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+        nameLbl.TextSize = 13
+        nameLbl.Font = Enum.Font.GothamBold
+        nameLbl.TextStrokeTransparency = 0
+        nameLbl.Parent = bb
+        d.nameLbl = nameLbl
+    else
+        -- PHOTO STYLE DRAWING OBJECTS
+        local box = Drawing.new("Square")
+        box.Thickness = 1.5
+        box.Filled = false
+        box.Color = Config.ESP.BoxColor
+        box.Transparency = 1
+        box.Visible = false
 
-    local distPill = Instance.new("Frame")
-    distPill.Size = UDim2.new(0, 72, 0, 16)
-    distPill.Position = UDim2.new(0.5, -36, 0, 22)
-    distPill.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    distPill.BackgroundTransparency = 0.45
-    distPill.BorderSizePixel = 0
-    distPill.Parent = bb
-    Instance.new("UICorner", distPill).CornerRadius = UDim.new(1, 0)
+        local hBg = Drawing.new("Square")
+        hBg.Thickness = 1
+        hBg.Filled = true
+        hBg.Color = Color3.fromRGB(0, 0, 0)
+        hBg.Transparency = 1
+        hBg.Visible = false
 
-    local distLbl = Instance.new("TextLabel")
-    distLbl.Size = UDim2.new(1, 0, 1, 0)
-    distLbl.BackgroundTransparency = 1
-    distLbl.Text = "0 studs"
-    distLbl.TextColor3 = Color3.fromRGB(230, 225, 255)
-    distLbl.TextSize = 10
-    distLbl.Font = Enum.Font.GothamBold
-    distLbl.TextStrokeTransparency = 0.5
-    distLbl.Parent = distPill
+        local hFill = Drawing.new("Square")
+        hFill.Thickness = 1
+        hFill.Filled = true
+        hFill.Color = Color3.fromRGB(0, 230, 0)
+        hFill.Transparency = 1
+        hFill.Visible = false
 
-    local healthGui = Instance.new("BillboardGui")
-    healthGui.Name = "MoonESP_Health"
-    healthGui.Adornee = hrp
-    healthGui.Size = UDim2.new(0, 4, 0, 50)
-    healthGui.StudsOffset = Vector3.new(1.4, 0, 0)
-    healthGui.AlwaysOnTop = true
-    healthGui.MaxDistance = 1000
-    healthGui.Enabled = false
-    healthGui.Parent = hrp
+        local name = Drawing.new("Text")
+        name.Size = 14
+        name.Center = true
+        name.Outline = true
+        name.OutlineColor = Color3.fromRGB(0, 0, 0)
+        name.Color = Color3.fromRGB(255, 255, 255)
+        name.Visible = false
 
-    local hOuter = Instance.new("Frame")
-    hOuter.Size = UDim2.new(1, 0, 1, 0)
-    hOuter.BackgroundColor3 = Config.ESP.HealthBorderColor
-    hOuter.BackgroundTransparency = 0.15
-    hOuter.BorderSizePixel = 0
-    hOuter.Parent = healthGui
-    Instance.new("UICorner", hOuter).CornerRadius = UDim.new(0.5, 0)
+        local bottomBg = Drawing.new("Square")
+        bottomBg.Thickness = 1
+        bottomBg.Filled = true
+        bottomBg.Color = Color3.fromRGB(20, 20, 20)
+        bottomBg.Transparency = 1
+        bottomBg.Visible = false
 
-    local hBg = Instance.new("Frame")
-    hBg.Size = UDim2.new(1, -2, 1, -2)
-    hBg.Position = UDim2.new(0, 1, 0, 1)
-    hBg.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-    hBg.BackgroundTransparency = 0.1
-    hBg.BorderSizePixel = 0
-    hBg.Parent = hOuter
-    Instance.new("UICorner", hBg).CornerRadius = UDim.new(0.5, 0)
+        local bottomBar = Drawing.new("Square")
+        bottomBar.Thickness = 1
+        bottomBar.Filled = true
+        bottomBar.Color = Color3.fromRGB(235, 235, 235)
+        bottomBar.Transparency = 1
+        bottomBar.Visible = false
 
-    local hFill = Instance.new("Frame")
-    hFill.Name = "Fill"
-    hFill.AnchorPoint = Vector2.new(0, 1)
-    hFill.Position = UDim2.new(0, 0, 1, 0)
-    hFill.Size = UDim2.new(1, 0, 1, 0)
-    hFill.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
-    hFill.BorderSizePixel = 0
-    hFill.Parent = hBg
-    Instance.new("UICorner", hFill).CornerRadius = UDim.new(0.5, 0)
+        local tracer = Drawing.new("Line")
+        tracer.Thickness = 1
+        tracer.Color = Config.ESP.BoxColor
+        tracer.Transparency = 0.6
+        tracer.Visible = false
 
-    ESPData[player] = {
-        char = char, head = head, hrp = hrp, hum = hum,
-        hl = hl, bb = bb, healthGui = healthGui, hOuter = hOuter,
-        nameLbl = nameLbl, distLbl = distLbl, hBg = hBg, hFill = hFill,
-        lastDist = -1, lastPct = -1, lastBarHeight = 0,
-        lastVisCheck = 0, cachedVisible = false
-    }
+        d.box = box
+        d.hBg = hBg
+        d.hFill = hFill
+        d.name = name
+        d.bottomBg = bottomBg
+        d.bottomBar = bottomBar
+        d.tracer = tracer
+    end
+
+    ESPData[player] = d
 
     hum.HealthChanged:Connect(function(hp)
-        local d = ESPData[player]
-        if not d or d.char ~= char then return end
+        local data = ESPData[player]
+        if not data or data.char ~= char then return end
         local pct = math.clamp(hp / math.max(hum.MaxHealth, 1), 0, 1)
-        if math.abs(pct - d.lastPct) > 0.01 then
-            d.lastPct = pct
-            d.hFill.Size = UDim2.new(1, 0, pct, 0)
-            d.hFill.BackgroundColor3 = Color3.fromHSV(pct * 0.33, 1, 1)
-        end
+        data.pct = pct
     end)
+    d.pct = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
 end
 
 local function attachESP(player)
@@ -1249,7 +1277,6 @@ local function watchPlayerESP(player)
         cleanupESP(player)
     end)
 end
-
 for _, p in ipairs(Players:GetPlayers()) do watchPlayerESP(p) end
 Players.PlayerAdded:Connect(watchPlayerESP)
 
@@ -1287,62 +1314,124 @@ RunService.Heartbeat:Connect(function(dt)
         end
 
         if behindCam then
-            if d.hl.Enabled then d.hl.Enabled = false end
-            if d.bb.Enabled then d.bb.Enabled = false end
-            if d.healthGui.Enabled then d.healthGui.Enabled = false end
+            if d.hl then d.hl.Enabled = false end
+            if d.bb then d.bb.Enabled = false end
+            for _, k in ipairs({"box","hBg","hFill","name","bottomBar","bottomBg","tracer"}) do
+                if d[k] then d[k].Visible = false end
+            end
             continue
         end
 
-        local hlOn = visible and Config.ESP.Highlight
-        if d.hl.Enabled ~= hlOn then d.hl.Enabled = hlOn end
-        if hlOn then
-            -- Visibility check (throttled)
-            if Config.ESP.VisibilityCheck then
-                if now - d.lastVisCheck >= VIS_CHECK_INTERVAL then
-                    d.lastVisCheck = now
-                    d.cachedVisible = hasLOS(d.char, d.head)
-                end
-                if d.cachedVisible then
-                    d.hl.FillColor = Config.ESP.VisibleColor
-                    d.hl.OutlineColor = Config.ESP.VisibleColor:Lerp(Color3.new(1, 1, 1), 0.4)
-                else
-                    d.hl.FillColor = Config.ESP.NotVisibleColor
-                    d.hl.OutlineColor = Config.ESP.NotVisibleColor:Lerp(Color3.new(1, 1, 1), 0.4)
-                end
-            else
+        if d.hl then
+            local hlOn = visible and Config.ESP.Highlight
+            if d.hl.Enabled ~= hlOn then d.hl.Enabled = hlOn end
+            if hlOn then
                 d.hl.FillColor = Config.ESP.HighlightColor
                 d.hl.OutlineColor = Config.ESP.OutlineColor
             end
         end
 
-        local anyText = Config.ESP.Name or Config.ESP.Distance
-        local bbOn = visible and anyText
-        if d.bb.Enabled ~= bbOn then d.bb.Enabled = bbOn end
-        local healthOn = visible and Config.ESP.Health
-        if d.healthGui.Enabled ~= healthOn then d.healthGui.Enabled = healthOn end
+        if not visible then
+            if d.bb then d.bb.Enabled = false end
+            for _, k in ipairs({"box","hBg","hFill","name","bottomBar","bottomBg","tracer"}) do
+                if d[k] then d[k].Visible = false end
+            end
+            continue
+        end
 
-        if visible then
-            d.nameLbl.Visible = Config.ESP.Name
-            if Config.ESP.Distance then
-                local distInt = math.floor(dist)
-                if distInt ~= d.lastDist then
-                    d.lastDist = distInt
-                    d.distLbl.Text = distInt .. " studs"
-                end
-                d.distLbl.Parent.Visible = true
+        local headPos = d.head.Position + Vector3.new(0, 0.5, 0)
+        local footPos = d.hrp.Position - Vector3.new(0, 2.8, 0)
+        local topPos, topOn = worldToScreen(headPos, cam)
+        local botPos, botOn = worldToScreen(footPos, cam)
+
+        if not (topOn and botOn) then
+            for _, k in ipairs({"box","hBg","hFill","name","bottomBar","bottomBg","tracer"}) do
+                if d[k] then d[k].Visible = false end
+            end
+            if d.bb then d.bb.Enabled = false end
+            continue
+        end
+
+        local height = math.abs(botPos.Y - topPos.Y)
+        local width = height * 0.55
+        if width < 6 then width = 6 end
+        local boxPos = Vector2.new(topPos.X - width / 2, topPos.Y)
+
+        -- Visibility check (throttled)
+        local visColor = Config.ESP.BoxColor
+        if Config.ESP.VisibilityCheck then
+            if now - d.lastVisCheck >= VIS_CHECK_INTERVAL then
+                d.lastVisCheck = now
+                d.cachedVisible = hasLOS(d.char, d.head)
+            end
+            if d.cachedVisible then
+                visColor = Config.ESP.VisibleColor
             else
-                d.distLbl.Parent.Visible = false
+                visColor = Config.ESP.NotVisibleColor
+            end
+        end
+
+        if hasDrawing and d.box then
+            -- RED THIN BOX
+            d.box.Visible = Config.ESP.Box
+            if Config.ESP.Box then
+                d.box.Color = visColor
+                d.box.Size = Vector2.new(width, height)
+                d.box.Position = boxPos
             end
 
+            -- LEFT VERTICAL GREEN HEALTH BAR
+            d.hBg.Visible = Config.ESP.Health
+            d.hFill.Visible = Config.ESP.Health
             if Config.ESP.Health then
-                local headScreen, headOn = worldToScreen(d.head.Position + Vector3.new(0, 0.5, 0), cam)
-                local footScreen, footOn = worldToScreen(d.hrp.Position - Vector3.new(0, 3, 0), cam)
-                if headOn and footOn then
-                    local screenHeight = math.floor(math.abs(footScreen.Y - headScreen.Y))
-                    if screenHeight > 4 and screenHeight ~= d.lastBarHeight then
-                        d.lastBarHeight = screenHeight
-                        d.healthGui.Size = UDim2.new(0, 4, 0, screenHeight)
-                    end
+                local barW = 4
+                local barX = boxPos.X - barW - 2
+                local pct = math.clamp(d.pct or 1, 0, 1)
+                d.hBg.Color = Config.ESP.HealthBorderColor
+                d.hBg.Size = Vector2.new(barW + 2, height)
+                d.hBg.Position = Vector2.new(barX - 1, boxPos.Y)
+                d.hFill.Color = Color3.fromRGB(0, 220, 0)
+                d.hFill.Size = Vector2.new(barW, height * pct)
+                d.hFill.Position = Vector2.new(barX, boxPos.Y + height * (1 - pct))
+            end
+
+            -- NAME ABOVE
+            d.name.Visible = Config.ESP.Name
+            if Config.ESP.Name then
+                d.name.Text = player.Name
+                d.name.Position = Vector2.new(topPos.X, boxPos.Y - 16)
+            end
+
+            -- BOTTOM WHITE BAR + DISTANCE
+            local bottomOn = Config.ESP.Distance
+            d.bottomBg.Visible = bottomOn
+            d.bottomBar.Visible = bottomOn
+            if bottomOn then
+                local bw = width * 1.15
+                local bx = topPos.X - bw / 2
+                local by = botPos.Y + 3
+                d.bottomBg.Color = Color3.fromRGB(15, 15, 15)
+                d.bottomBg.Size = Vector2.new(bw, 8)
+                d.bottomBg.Position = Vector2.new(bx, by)
+                d.bottomBar.Color = Color3.fromRGB(240, 240, 240)
+                d.bottomBar.Size = Vector2.new(bw - 2, 6)
+                d.bottomBar.Position = Vector2.new(bx + 1, by + 1)
+            end
+
+            -- FAINT TRACER BELOW
+            d.tracer.Visible = Config.ESP.Tracer or false
+            if d.tracer.Visible then
+                d.tracer.Color = visColor
+                d.tracer.From = Vector2.new(topPos.X, botPos.Y + 11)
+                d.tracer.To = Vector2.new(topPos.X, cam.ViewportSize.Y)
+            end
+        else
+            -- Fallback Billboard
+            if d.bb then
+                d.bb.Enabled = true
+                if d.nameLbl then
+                    d.nameLbl.Visible = Config.ESP.Name
+                    d.nameLbl.Text = player.Name .. (Config.ESP.Distance and (" [" .. math.floor(dist) .. "]") or "")
                 end
             end
         end
@@ -1659,9 +1748,6 @@ RunService.RenderStepped:Connect(function(dt)
         local ping = 0
         pcall(function() ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue()) end)
         InfoLabel.Text = "FPS: " .. fps .. " | MS: " .. ping
-        InfoLabel.TextColor3 = fps >= 50 and Color3.fromRGB(100, 255, 100)
-            or fps >= 30 and Color3.fromRGB(255, 200, 60)
-            or Color3.fromRGB(255, 80, 80)
     end
 end)
 
@@ -1683,15 +1769,5 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 -- BOOT
-print("══════════════════════════════════════════════════════")
-print("[destroyerr666 Advanced Code Creator]")
-print("  MOON v14 — SPIN + ESP VISIBILITY + OPTIMIZED")
-print("══════════════════════════════════════════════════════")
-print("[Moon] Drawing: " .. (hasDrawing and "✓" or "✗") .. " | Hook: " .. (hasHook and "✓" or "✗"))
-print("[Moon] FileIO: " .. (hasFileIO and "✓" or "✗"))
-print("[Moon] Spin: AutoRotate=false + HRP.CFrame Y-rotation")
-print("[Moon] ESP: 8 FPS | LOS: 5 Hz | Silent: 20 Hz")
-print("══════════════════════════════════════════════════════")
-print("[Moon] READY ✓")
-print("══════════════════════════════════════════════════════")
+print("[destroyerr666 Advanced Code Creator] MOON v15 READY ✓")
 -- ======================== SCRIPT SONU ========================
