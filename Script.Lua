@@ -1,6 +1,6 @@
 -- ============================================================
 -- [destroyerr666 Advanced Code Creator]
--- MOON v12 — SIDEBAR UI + DESCRIPTIONS + PRETTY ESP (FULL)
+-- MOON v13 — OPTIMIZED + 3 CONFIG SLOTS + THIN HEALTHBAR
 -- ============================================================
 
 -- ======================== SERVICES ========================
@@ -39,6 +39,7 @@ local Config = {
         TeamCheck = false, MaxDistance = 500,
         HighlightColor = Color3.fromRGB(130, 80, 255),
         OutlineColor = Color3.fromRGB(200, 160, 255),
+        HealthBorderColor = Color3.fromRGB(15, 15, 20),
     },
     Aimbot = {
         Enabled = false, FOV = 400, FOVShape = "Circle", Smoothness = 0.15,
@@ -75,7 +76,7 @@ local PRESET_COLORS = {
 }
 
 -- ======================== PERFORMANCE ========================
-local ESP_UPDATE_INTERVAL = 1 / 10
+local ESP_UPDATE_INTERVAL = 1 / 8          -- 8 FPS (daha az CPU)
 local AIMBOT_TARGET_INTERVAL = 1 / 20
 local SILENT_CACHE_INTERVAL = 1 / 20
 local FOV_INTERVAL = 1 / 30
@@ -143,7 +144,7 @@ local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -100, 1, 0)
 TitleLabel.Position = UDim2.new(0, 42, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "MOON v12"
+TitleLabel.Text = "MOON v13"
 TitleLabel.TextColor3 = Color3.fromRGB(235, 225, 255)
 TitleLabel.TextSize = 15
 TitleLabel.Font = Enum.Font.GothamBold
@@ -315,8 +316,10 @@ InfoLabel.Font = Enum.Font.GothamBold
 InfoLabel.TextXAlignment = Enum.TextXAlignment.Center
 InfoLabel.Parent = InfoPanel
 
--- UI HELPERS
+-- ======================== UI HELPERS ========================
 local toggleSetters = {}
+local sliderSetters = {}
+local dropdownSetters = {}
 
 local function MakeSection(parent, text)
     local Frame = Instance.new("Frame")
@@ -399,12 +402,8 @@ local function MakeItem(parent, name, description, default, callback)
 
     local state = default
     local function refresh()
-        TweenService:Create(Btn, TweenInfo.new(0.15), {
-            BackgroundColor3 = state and Color3.fromRGB(130, 80, 255) or Color3.fromRGB(48, 44, 66)
-        }):Play()
-        TweenService:Create(Dot, TweenInfo.new(0.15), {
-            Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
-        }):Play()
+        Btn.BackgroundColor3 = state and Color3.fromRGB(130, 80, 255) or Color3.fromRGB(48, 44, 66)
+        Dot.Position = state and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
     end
     local function setState(newState)
         state = newState
@@ -465,13 +464,19 @@ local function MakeSlider(parent, name, description, min, max, default, callback
     end
 
     local dragging = false
-    local function setVal(x)
-        local rel = math.clamp((x - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
-        local value = math.floor(min + (max - min) * rel + 0.5)
+    local function setValByValue(value)
+        local rel = math.clamp((value - min) / (max - min), 0, 1)
         Fill.Size = UDim2.new(rel, 0, 1, 0)
         Label.Text = name .. ": " .. tostring(value)
         if callback then callback(value) end
     end
+    local function setVal(x)
+        local rel = math.clamp((x - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+        local value = math.floor(min + (max - min) * rel + 0.5)
+        setValByValue(value)
+    end
+
+    sliderSetters[name] = setValByValue
 
     Bar.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -542,6 +547,20 @@ local function MakeDropdown(parent, name, description, options, default, callbac
     for i, opt in ipairs(options) do
         if opt == default then idx = i break end
     end
+
+    local function setByValue(value)
+        for i, opt in ipairs(options) do
+            if opt == value then
+                idx = i
+                Btn.Text = value
+                if callback then callback(value) end
+                break
+            end
+        end
+    end
+
+    dropdownSetters[name] = setByValue
+
     Btn.MouseButton1Click:Connect(function()
         idx = (idx % #options) + 1
         Btn.Text = options[idx]
@@ -570,7 +589,6 @@ local function MakeColorPicker(parent, name, defaultColor, callback)
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Frame
 
-    local currentColor = defaultColor
     local colorRow = Instance.new("Frame")
     colorRow.Size = UDim2.new(1, -24, 0, 20)
     colorRow.Position = UDim2.new(0, 12, 0, 26)
@@ -591,8 +609,7 @@ local function MakeColorPicker(parent, name, defaultColor, callback)
         swatch.Parent = colorRow
         Instance.new("UICorner", swatch).CornerRadius = UDim.new(1, 0)
         swatch.MouseButton1Click:Connect(function()
-            currentColor = preset.color
-            if callback then callback(currentColor) end
+            if callback then callback(preset.color) end
         end)
     end
     return Frame
@@ -675,7 +692,7 @@ local function MakeKeybind(parent, name, defaultKey, callback)
     return Btn
 end
 
--- TAB CONTENT
+-- ======================== TAB CONTENT ========================
 MakeSection(aimbotTab, "CAMERA AIMBOT")
 MakeItem(aimbotTab, "Aimbot Enabled", "Kamerayı hedefe yumuşakça döndürür", Config.Aimbot.Enabled, function(v) Config.Aimbot.Enabled = v end)
 MakeSlider(aimbotTab, "FOV", "Kamera aimbot hedef arama yarıçapı", 20, 1500, Config.Aimbot.FOV, function(v) Config.Aimbot.FOV = v end)
@@ -706,7 +723,7 @@ MakeItem(espTab, "ESP Enabled", "Tüm ESP özelliklerini aç/kapat", Config.ESP.
 MakeItem(espTab, "Highlight", "Karakterin etrafında renkli glow", Config.ESP.Highlight, function(v) Config.ESP.Highlight = v end)
 MakeItem(espTab, "Name", "Oyuncu ismini göster", Config.ESP.Name, function(v) Config.ESP.Name = v end)
 MakeItem(espTab, "Distance", "Oyuncuya olan mesafeyi göster", Config.ESP.Distance, function(v) Config.ESP.Distance = v end)
-MakeItem(espTab, "Health Bar (side)", "Gövdenin yanında dikey can barı", Config.ESP.Health, function(v) Config.ESP.Health = v end)
+MakeItem(espTab, "Health Bar (side)", "Gövdenin yanında ince dikey can barı", Config.ESP.Health, function(v) Config.ESP.Health = v end)
 MakeItem(espTab, "Team Check", "Takım arkadaşlarını gizle", Config.ESP.TeamCheck, function(v) Config.ESP.TeamCheck = v end)
 MakeSlider(espTab, "Max Distance", "ESP gösterim mesafesi", 100, 5000, Config.ESP.MaxDistance, function(v) Config.ESP.MaxDistance = v end)
 
@@ -717,6 +734,7 @@ MakeColorPicker(colorTab, "Silent FOV", Config.SilentAim.FOVColor, function(c) C
 MakeSection(colorTab, "ESP RENKLERİ")
 MakeColorPicker(colorTab, "Highlight Fill", Config.ESP.HighlightColor, function(c) Config.ESP.HighlightColor = c end)
 MakeColorPicker(colorTab, "Highlight Outline", Config.ESP.OutlineColor, function(c) Config.ESP.OutlineColor = c end)
+MakeColorPicker(colorTab, "Health Border", Config.ESP.HealthBorderColor, function(c) Config.ESP.HealthBorderColor = c end)
 
 MakeSection(settingsTab, "KEYBINDS")
 MakeKeybind(settingsTab, "ESP Toggle", Config.Extra.ESPKeybind, function(kc) Config.Extra.ESPKeybind = kc end)
@@ -726,27 +744,125 @@ MakeKeybind(settingsTab, "Silent Toggle", Config.Extra.SilentKeybind, function(k
 MakeSection(settingsTab, "EXTRA")
 MakeItem(settingsTab, "Anti-AFK", "20 dakikada bir input gönderir", Config.Extra.AntiAFK, function(v) Config.Extra.AntiAFK = v end)
 
-MakeSection(settingsTab, "CONFIG")
-MakeButton(settingsTab, "💾 Save Config", function()
-    if not hasFileIO then return end
-    pcall(function()
-        writefile("moon_v12.json", HttpService:JSONEncode({
-            ESP = { Enabled = Config.ESP.Enabled, MaxDistance = Config.ESP.MaxDistance },
-            Aimbot = { FOV = Config.Aimbot.FOV, Smoothness = Config.Aimbot.Smoothness },
-            SilentAim = { FOV = Config.SilentAim.FOV, Mode = Config.SilentAim.Mode, RayMethod = Config.SilentAim.RayMethod }
-        }))
-    end)
+-- ======================== CONFIG SAVE/LOAD ========================
+local selectedSlot = "Slot 1"
+
+MakeSection(settingsTab, "CONFIG (3 SLOT)")
+MakeDropdown(settingsTab, "Config Slot", "Kayıt/yükleme için slot seç", {"Slot 1", "Slot 2", "Slot 3"}, "Slot 1", function(v)
+    selectedSlot = v
 end)
-MakeButton(settingsTab, "📂 Load Config", function()
-    if not hasFileIO then return end
-    pcall(function()
-        if isfile("moon_v12.json") then
-            local data = HttpService:JSONDecode(readfile("moon_v12.json"))
-            if data.ESP then for k,v in pairs(data.ESP) do if Config.ESP[k] ~= nil then Config.ESP[k] = v end end end
-            if data.Aimbot then for k,v in pairs(data.Aimbot) do if Config.Aimbot[k] ~= nil then Config.Aimbot[k] = v end end end
-            if data.SilentAim then for k,v in pairs(data.SilentAim) do if Config.SilentAim[k] ~= nil then Config.SilentAim[k] = v end end end
+
+local function encodeConfig()
+    local copy = {}
+    for section, values in pairs(Config) do
+        if type(values) == "table" and section ~= "Menu" then
+            copy[section] = {}
+            for k, v in pairs(values) do
+                if typeof(v) == "Color3" then
+                    copy[section][k] = { __type = "Color3", hex = v:ToHex() }
+                elseif typeof(v) == "EnumItem" then
+                    copy[section][k] = { __type = "EnumItem", name = v.Name }
+                else
+                    copy[section][k] = v
+                end
+            end
         end
+    end
+    return copy
+end
+
+local function decodeConfig(data)
+    for section, values in pairs(data) do
+        if type(values) == "table" and Config[section] then
+            for k, v in pairs(values) do
+                if type(v) == "table" and v.__type == "Color3" then
+                    Config[section][k] = Color3.fromHex(v.hex)
+                elseif type(v) == "table" and v.__type == "EnumItem" then
+                    local ok = pcall(function()
+                        Config[section][k] = Enum.KeyCode[v.name]
+                    end)
+                    if not ok then Config[section][k] = v end
+                else
+                    if Config[section][k] ~= nil then
+                        Config[section][k] = v
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function syncAllUI()
+    -- Toggle sync
+    if toggleSetters["Aimbot Enabled"] then toggleSetters["Aimbot Enabled"](Config.Aimbot.Enabled) end
+    if toggleSetters["Team Check"] then end -- handled below
+    if toggleSetters["Wall Check"] then end
+
+    -- Specific sync
+    local syncMap = {
+        ["Aimbot Enabled"] = Config.Aimbot.Enabled,
+        ["Silent Aim Enabled"] = Config.SilentAim.Enabled,
+        ["ESP Enabled"] = Config.ESP.Enabled,
+        ["Highlight"] = Config.ESP.Highlight,
+        ["Name"] = Config.ESP.Name,
+        ["Distance"] = Config.ESP.Distance,
+        ["Health Bar (side)"] = Config.ESP.Health,
+        ["Prediction"] = Config.SilentAim.Prediction,
+        ["Anti-AFK"] = Config.Extra.AntiAFK,
+    }
+    for name, val in pairs(syncMap) do
+        if toggleSetters[name] then toggleSetters[name](val) end
+    end
+
+    -- Slider sync
+    if sliderSetters["FOV"] then sliderSetters["FOV"](Config.Aimbot.FOV) end
+    if sliderSetters["Smoothness %"] then sliderSetters["Smoothness %"](math.floor(Config.Aimbot.Smoothness * 100)) end
+    if sliderSetters["Max Distance"] then sliderSetters["Max Distance"](Config.Aimbot.MaxDistance) end
+    if sliderSetters["Silent FOV"] then sliderSetters["Silent FOV"](Config.SilentAim.FOV) end
+    if sliderSetters["Hit Chance %"] then sliderSetters["Hit Chance %"](Config.SilentAim.HitChance) end
+    if sliderSetters["Auto Fire Delay"] then sliderSetters["Auto Fire Delay"](math.floor(Config.SilentAim.AutoFireDelay * 1000)) end
+    if sliderSetters["Prediction Amount"] then sliderSetters["Prediction Amount"](math.floor(Config.SilentAim.PredictionAmount * 100)) end
+
+    -- Dropdown sync
+    if dropdownSetters["Aim Mode"] then dropdownSetters["Aim Mode"](Config.Aimbot.AimMode) end
+    if dropdownSetters["Target Part"] then dropdownSetters["Target Part"](Config.Aimbot.TargetPart) end
+    if dropdownSetters["FOV Shape"] then dropdownSetters["FOV Shape"](Config.Aimbot.FOVShape) end
+    if dropdownSetters["Mode"] then dropdownSetters["Mode"](Config.SilentAim.Mode) end
+    if dropdownSetters["Ray Method"] then dropdownSetters["Ray Method"](Config.SilentAim.RayMethod) end
+end
+
+MakeButton(settingsTab, "💾 Save Config", function()
+    if not hasFileIO then warn("[Moon] writefile yok") return end
+    local slotNum = string.match(selectedSlot, "%d+")
+    local fileName = "moon_v13_slot" .. slotNum .. ".json"
+    local ok, err = pcall(function()
+        writefile(fileName, HttpService:JSONEncode(encodeConfig()))
     end)
+    if ok then
+        print("[Moon] Config saved: " .. fileName)
+    else
+        warn("[Moon] Save failed: " .. tostring(err))
+    end
+end)
+
+MakeButton(settingsTab, "📂 Load Config", function()
+    if not hasFileIO then warn("[Moon] readfile yok") return end
+    local slotNum = string.match(selectedSlot, "%d+")
+    local fileName = "moon_v13_slot" .. slotNum .. ".json"
+    if not isfile(fileName) then
+        warn("[Moon] Dosya yok: " .. fileName)
+        return
+    end
+    local ok, err = pcall(function()
+        local data = HttpService:JSONDecode(readfile(fileName))
+        decodeConfig(data)
+        syncAllUI()
+    end)
+    if ok then
+        print("[Moon] Config loaded: " .. fileName)
+    else
+        warn("[Moon] Load failed: " .. tostring(err))
+    end
 end)
 
 MakeSection(infoTab, "SYSTEM")
@@ -754,11 +870,11 @@ local sysLbl = Instance.new("TextLabel")
 sysLbl.Size = UDim2.new(1, 0, 0, 140)
 sysLbl.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
 sysLbl.BackgroundTransparency = 0.35
-sysLbl.Text = "Moon v12 — Sidebar UI\n" ..
+sysLbl.Text = "Moon v13 — Optimized\n" ..
     "Drawing: " .. (hasDrawing and "✓" or "✗") .. "\n" ..
     "Hook: " .. (hasHook and "✓" or "✗") .. "\n" ..
     "checkcaller: " .. (hasCheckCaller and "✓" or "✗") .. "\n" ..
-    "newcclosure: " .. (hasNewcclosure and "✓" or "✗") .. "\n" ..
+    "File I/O: " .. (hasFileIO and "✓" or "✗") .. "\n" ..
     "mouse1click: " .. (hasMouse1Click and "✓" or "✗")
 sysLbl.TextColor3 = Color3.fromRGB(200, 190, 220)
 sysLbl.TextSize = 11
@@ -768,25 +884,7 @@ sysLbl.TextWrapped = true
 sysLbl.Parent = infoTab
 Instance.new("UICorner", sysLbl).CornerRadius = UDim.new(0, 8)
 
-MakeSection(infoTab, "NOTLAR")
-local noteLbl = Instance.new("TextLabel")
-noteLbl.Size = UDim2.new(1, 0, 0, 130)
-noteLbl.BackgroundColor3 = Color3.fromRGB(22, 20, 34)
-noteLbl.BackgroundTransparency = 0.35
-noteLbl.Text = "• Silent Aim sadece client-side hit detection oyunlarda çalışır\n" ..
-    "• Server-side oyunlarda Camera Aimbot kullan\n" ..
-    "• ESP Highlight motor-render → sıfır CPU maliyeti\n" ..
-    "• Health bar HealthChanged event ile anlık güncellenir\n" ..
-    "• Sol sidebar — sekmeler dikey"
-noteLbl.TextColor3 = Color3.fromRGB(170, 160, 195)
-noteLbl.TextSize = 10
-noteLbl.Font = Enum.Font.Gotham
-noteLbl.TextWrapped = true
-noteLbl.TextXAlignment = Enum.TextXAlignment.Left
-noteLbl.Parent = infoTab
-Instance.new("UICorner", noteLbl).CornerRadius = UDim.new(0, 8)
-
--- DRAG
+-- ======================== DRAG ========================
 local dragStart, startPos
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -927,7 +1025,7 @@ end
 for _, p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
 Players.PlayerAdded:Connect(watchPlayer)
 
--- PRETTY ESP
+-- ======================== OPTIMIZED ESP ========================
 local ESPData = {}
 
 local function cleanupESP(player)
@@ -991,11 +1089,12 @@ local function createESP(player, char, head, hrp, hum)
     distLbl.TextStrokeTransparency = 0.5
     distLbl.Parent = distPill
 
+    -- INCE DİKEY CAN BARI
     local healthGui = Instance.new("BillboardGui")
     healthGui.Name = "MoonESP_Health"
     healthGui.Adornee = hrp
-    healthGui.Size = UDim2.new(0, 6, 0, 32)
-    healthGui.StudsOffset = Vector3.new(1.6, 1.4, 0)
+    healthGui.Size = UDim2.new(0, 4, 0, 50) -- başlangıç boyutu, dinamik olarak güncellenecek
+    healthGui.StudsOffset = Vector3.new(1.4, 0, 0)
     healthGui.AlwaysOnTop = true
     healthGui.MaxDistance = 1000
     healthGui.Enabled = false
@@ -1003,11 +1102,11 @@ local function createESP(player, char, head, hrp, hum)
 
     local hOuter = Instance.new("Frame")
     hOuter.Size = UDim2.new(1, 0, 1, 0)
-    hOuter.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    hOuter.BackgroundColor3 = Config.ESP.HealthBorderColor
     hOuter.BackgroundTransparency = 0.15
     hOuter.BorderSizePixel = 0
     hOuter.Parent = healthGui
-    Instance.new("UICorner", hOuter).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", hOuter).CornerRadius = UDim.new(0.5, 0)
 
     local hBg = Instance.new("Frame")
     hBg.Size = UDim2.new(1, -2, 1, -2)
@@ -1016,7 +1115,7 @@ local function createESP(player, char, head, hrp, hum)
     hBg.BackgroundTransparency = 0.1
     hBg.BorderSizePixel = 0
     hBg.Parent = hOuter
-    Instance.new("UICorner", hBg).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", hBg).CornerRadius = UDim.new(0.5, 0)
 
     local hFill = Instance.new("Frame")
     hFill.Name = "Fill"
@@ -1026,36 +1125,24 @@ local function createESP(player, char, head, hrp, hum)
     hFill.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
     hFill.BorderSizePixel = 0
     hFill.Parent = hBg
-    Instance.new("UICorner", hFill).CornerRadius = UDim.new(1, 0)
-
-    local hShine = Instance.new("Frame")
-    hShine.Size = UDim2.new(1, 0, 0, 2)
-    hShine.Position = UDim2.new(0, 0, 0, 0)
-    hShine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    hShine.BackgroundTransparency = 0.7
-    hShine.BorderSizePixel = 0
-    hShine.Parent = hFill
-    Instance.new("UICorner", hShine).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", hFill).CornerRadius = UDim.new(0.5, 0)
 
     ESPData[player] = {
         char = char, head = head, hrp = hrp, hum = hum,
-        hl = hl, bb = bb, healthGui = healthGui,
+        hl = hl, bb = bb, healthGui = healthGui, hOuter = hOuter,
         nameLbl = nameLbl, distLbl = distLbl, hBg = hBg, hFill = hFill,
-        lastDist = -1, lastPct = -1
+        lastDist = -1, lastPct = -1, lastBarHeight = 0
     }
 
+    -- OPTIMIZED: Tween YOK, direkt set
     hum.HealthChanged:Connect(function(hp)
         local d = ESPData[player]
         if not d or d.char ~= char then return end
         local pct = math.clamp(hp / math.max(hum.MaxHealth, 1), 0, 1)
-        if math.abs(pct - d.lastPct) > 0.005 then
+        if math.abs(pct - d.lastPct) > 0.01 then
             d.lastPct = pct
-            local hue = pct * 0.33
-            local color = Color3.fromHSV(hue, 1, 1)
-            TweenService:Create(hFill, TweenInfo.new(0.15), {
-                Size = UDim2.new(1, 0, pct, 0),
-                BackgroundColor3 = color
-            }):Play()
+            d.hFill.Size = UDim2.new(1, 0, pct, 0)
+            d.hFill.BackgroundColor3 = Color3.fromHSV(pct * 0.33, 1, 1)
         end
     end)
 end
@@ -1089,6 +1176,7 @@ end
 for _, p in ipairs(Players:GetPlayers()) do watchPlayerESP(p) end
 Players.PlayerAdded:Connect(watchPlayerESP)
 
+-- ESP Update (optimized: culling + dynamic healthbar)
 local espUpdateTimer = 0
 RunService.Heartbeat:Connect(function(dt)
     espUpdateTimer = espUpdateTimer + dt
@@ -1097,6 +1185,7 @@ RunService.Heartbeat:Connect(function(dt)
     local cam = getCam()
     if not cam then return end
     local camPos = cam.CFrame.Position
+    local camLook = cam.CFrame.LookVector
 
     for player, d in pairs(ESPData) do
         if not d.char or not d.char.Parent then
@@ -1105,22 +1194,45 @@ RunService.Heartbeat:Connect(function(dt)
         end
         local visible = Config.ESP.Enabled
         if visible and sameTeam(player, Config.ESP.TeamCheck) then visible = false end
+
         local dist = 0
+        local behindCam = false
         if visible then
             local hrp = d.hrp
             if hrp and hrp.Parent then
-                dist = (camPos - hrp.Position).Magnitude
+                local toPlayer = hrp.Position - camPos
+                dist = toPlayer.Magnitude
                 if dist > Config.ESP.MaxDistance then visible = false end
+                -- CULLING: kamera arkasındakiler
+                if toPlayer:Dot(camLook) < 0 then behindCam = true end
             else
                 visible = false
             end
         end
-        d.hl.Enabled = visible and Config.ESP.Highlight
-        d.hl.FillColor = Config.ESP.HighlightColor
-        d.hl.OutlineColor = Config.ESP.OutlineColor
+
+        -- Culling: arkasındakileri tamamen kapat (büyük GPU tasarrufu)
+        if behindCam then
+            if d.hl.Enabled then d.hl.Enabled = false end
+            if d.bb.Enabled then d.bb.Enabled = false end
+            if d.healthGui.Enabled then d.healthGui.Enabled = false end
+            continue
+        end
+
+        -- Highlight
+        local hlOn = visible and Config.ESP.Highlight
+        if d.hl.Enabled ~= hlOn then d.hl.Enabled = hlOn end
+        if hlOn then
+            d.hl.FillColor = Config.ESP.HighlightColor
+            d.hl.OutlineColor = Config.ESP.OutlineColor
+        end
+
+        -- Billboard
         local anyText = Config.ESP.Name or Config.ESP.Distance
-        d.bb.Enabled = visible and anyText
-        d.healthGui.Enabled = visible and Config.ESP.Health
+        local bbOn = visible and anyText
+        if d.bb.Enabled ~= bbOn then d.bb.Enabled = bbOn end
+        local healthOn = visible and Config.ESP.Health
+        if d.healthGui.Enabled ~= healthOn then d.healthGui.Enabled = healthOn end
+
         if visible then
             d.nameLbl.Visible = Config.ESP.Name
             if Config.ESP.Distance then
@@ -1132,6 +1244,19 @@ RunService.Heartbeat:Connect(function(dt)
                 d.distLbl.Parent.Visible = true
             else
                 d.distLbl.Parent.Visible = false
+            end
+
+            -- DİNAMİK CAN BARI BOYU (karakter boyu kadar)
+            if Config.ESP.Health then
+                local headScreen, headOn = worldToScreen(d.head.Position + Vector3.new(0, 0.5, 0), cam)
+                local footScreen, footOn = worldToScreen(d.hrp.Position - Vector3.new(0, 3, 0), cam)
+                if headOn and footOn then
+                    local screenHeight = math.floor(math.abs(footScreen.Y - headScreen.Y))
+                    if screenHeight > 4 and screenHeight ~= d.lastBarHeight then
+                        d.lastBarHeight = screenHeight
+                        d.healthGui.Size = UDim2.new(0, 4, 0, screenHeight)
+                    end
+                end
             end
         end
     end
@@ -1333,7 +1458,6 @@ if hasHook then
     end))
 end
 
--- Mouse.Hit hook
 if hasHook then
     pcall(function()
         if not (getrawmetatable and setreadonly) then return end
@@ -1362,7 +1486,6 @@ if hasHook then
     end)
 end
 
--- Auto Fire
 local autoFireLast = 0
 local function fireClick()
     if hasMouse1Click then
@@ -1385,20 +1508,39 @@ task.spawn(function()
     end
 end)
 
--- FOV VISUALS
+-- ======================== INCE FOV VISUALS ========================
 local FOV = {}
 local FOV_timer = 0
 if hasDrawing then
     FOV.aimGlow = Drawing.new("Circle")
-    FOV.aimGlow.Thickness = 10; FOV.aimGlow.Filled = false; FOV.aimGlow.Visible = false
+    FOV.aimGlow.Thickness = 6              -- 10 → 6 (ince glow)
+    FOV.aimGlow.Filled = false
+    FOV.aimGlow.Transparency = 0.35
+    FOV.aimGlow.Visible = false
+
     FOV.aimCircle = Drawing.new("Circle")
-    FOV.aimCircle.Thickness = 3; FOV.aimCircle.Filled = false; FOV.aimCircle.Visible = false
+    FOV.aimCircle.Thickness = 2            -- 3 → 2 (ince çizgi)
+    FOV.aimCircle.Filled = false
+    FOV.aimCircle.Transparency = 0.9
+    FOV.aimCircle.Visible = false
+
     FOV.aimSquare = Drawing.new("Square")
-    FOV.aimSquare.Thickness = 3; FOV.aimSquare.Filled = false; FOV.aimSquare.Visible = false
+    FOV.aimSquare.Thickness = 2            -- 3 → 2
+    FOV.aimSquare.Filled = false
+    FOV.aimSquare.Transparency = 0.9
+    FOV.aimSquare.Visible = false
+
     FOV.silentGlow = Drawing.new("Circle")
-    FOV.silentGlow.Thickness = 10; FOV.silentGlow.Filled = false; FOV.silentGlow.Visible = false
+    FOV.silentGlow.Thickness = 6
+    FOV.silentGlow.Filled = false
+    FOV.silentGlow.Transparency = 0.35
+    FOV.silentGlow.Visible = false
+
     FOV.silentCircle = Drawing.new("Circle")
-    FOV.silentCircle.Thickness = 3; FOV.silentCircle.Filled = false; FOV.silentCircle.Visible = false
+    FOV.silentCircle.Thickness = 2
+    FOV.silentCircle.Filled = false
+    FOV.silentCircle.Transparency = 0.9
+    FOV.silentCircle.Visible = false
 
     RunService.Heartbeat:Connect(function(dt)
         FOV_timer = FOV_timer + dt
@@ -1475,9 +1617,12 @@ end)
 -- BOOT
 print("══════════════════════════════════════════════════════")
 print("[destroyerr666 Advanced Code Creator]")
-print("  MOON v12 — SIDEBAR + DESCRIPTIONS + PRETTY ESP")
+print("  MOON v13 — OPTIMIZED + 3 CONFIG SLOTS + THIN HEALTHBAR")
 print("══════════════════════════════════════════════════════")
 print("[Moon] Drawing: " .. (hasDrawing and "✓" or "✗") .. " | Hook: " .. (hasHook and "✓" or "✗"))
+print("[Moon] FileIO: " .. (hasFileIO and "✓" or "✗"))
+print("[Moon] ESP 8 FPS | Culling ON | Tween OFF")
+print("══════════════════════════════════════════════════════")
 print("[Moon] READY ✓")
 print("══════════════════════════════════════════════════════")
 -- ======================== SCRIPT SONU ========================
