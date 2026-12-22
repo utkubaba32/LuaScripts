@@ -1,7 +1,166 @@
 -- ============================================================
 -- [destroyerr666 Advanced Code Creator]
--- MOON v15 — ANGEL HUB STYLE UI + PHOTO-STYLE ESP
+-- MOON v16 — KEY SYSTEM + ANGEL HUB UI + PHOTO ESP (ALL-IN-ONE)
 -- ============================================================
+
+-- ======================== KEY CHECK (BLOCKING) ========================
+do
+    local KEY_SERVER = "https://utkubaba43.pythonanywhere.com/verify"
+    local _Players = game:GetService("Players")
+    local _LP = _Players.LocalPlayer
+    local _Http = game:GetService("HttpService")
+    local _UIS = game:GetService("UserInputService")
+    local _isMobile = _UIS.TouchEnabled
+    local _hwid = "unknown"
+    if gethwid then pcall(function() _hwid = gethwid() end) end
+
+    local function requestVerify(key)
+        local body = _Http:JSONEncode({
+            key = key, user_id = _LP.UserId,
+            username = _LP.Name, hwid = _hwid,
+        })
+        local req = syn and syn.request or http_request or request
+        if req then
+            local ok, res = pcall(function()
+                return req({Url = KEY_SERVER, Method = "POST", Body = body,
+                    Headers = {["Content-Type"] = "application/json"}})
+            end)
+            if ok and res then
+                local ok2, parsed = pcall(function() return _Http:JSONDecode(res.Body) end)
+                if ok2 and parsed then return parsed end
+            end
+        end
+        local qs = string.format("?key=%s&user_id=%d&username=%s&hwid=%s",
+            _Http:UrlEncode(key), _LP.UserId,
+            _Http:UrlEncode(_LP.Name), _Http:UrlEncode(_hwid))
+        local ok, body2 = pcall(function() return game:HttpGet(KEY_SERVER .. qs) end)
+        if ok and body2 then
+            local ok2, parsed = pcall(function() return _Http:JSONDecode(body2) end)
+            if ok2 and parsed then return parsed end
+        end
+        return nil
+    end
+
+    -- Otomatik kontrol (admin bypass veya key_required=0 ise direkt geçer)
+    local auto = requestVerify("")
+    if auto and auto.ok then
+        -- Admin veya keyless — direkt devam
+    else
+        local guiParent = (gethui and gethui()) or game:GetService("CoreGui")
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "MoonKeyPrompt"
+        gui.ResetOnSpawn = false
+        gui.IgnoreGuiInset = true
+        gui.Parent = guiParent
+
+        local frame = Instance.new("Frame")
+        frame.Size = UDim2.new(0, 320, 0, 220)
+        frame.Position = UDim2.new(0.5, -160, 0.5, -110)
+        frame.BackgroundColor3 = Color3.fromRGB(28, 24, 21)
+        frame.BorderSizePixel = 0
+        frame.Parent = gui
+        Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(245, 124, 0)
+        stroke.Thickness = 2
+        stroke.Parent = frame
+
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, 0, 0, 40)
+        title.BackgroundTransparency = 1
+        title.Text = "🌙 MOON — KEY REQUIRED"
+        title.TextColor3 = Color3.fromRGB(245, 124, 0)
+        title.TextSize = 16
+        title.Font = Enum.Font.GothamBold
+        title.Parent = frame
+
+        local info = Instance.new("TextLabel")
+        info.Size = UDim2.new(1, -20, 0, 20)
+        info.Position = UDim2.new(0, 10, 0, 42)
+        info.BackgroundTransparency = 1
+        info.Text = "Enter your key to load"
+        info.TextColor3 = Color3.fromRGB(200, 190, 180)
+        info.TextSize = 11
+        info.Font = Enum.Font.Gotham
+        info.Parent = frame
+
+        local input = Instance.new("TextBox")
+        input.Size = UDim2.new(1, -20, 0, 38)
+        input.Position = UDim2.new(0, 10, 0, 68)
+        input.BackgroundColor3 = Color3.fromRGB(42, 36, 32)
+        input.PlaceholderText = "XXXX-XXXX-XXXX-XXXX"
+        input.Text = ""
+        input.TextColor3 = Color3.fromRGB(255, 255, 255)
+        input.PlaceholderColor3 = Color3.fromRGB(120, 110, 100)
+        input.TextSize = 12
+        input.Font = Enum.Font.GothamBold
+        input.ClearTextOnFocus = false
+        input.Parent = frame
+        Instance.new("UICorner", input).CornerRadius = UDim.new(0, 6)
+
+        local status = Instance.new("TextLabel")
+        status.Size = UDim2.new(1, -20, 0, 18)
+        status.Position = UDim2.new(0, 10, 0, 112)
+        status.BackgroundTransparency = 1
+        status.Text = ""
+        status.TextColor3 = Color3.fromRGB(255, 80, 80)
+        status.TextSize = 10
+        status.Font = Enum.Font.Gotham
+        status.Parent = frame
+
+        local submit = Instance.new("TextButton")
+        submit.Size = UDim2.new(1, -20, 0, _isMobile and 46 or 40)
+        submit.Position = UDim2.new(0, 10, 0, 140)
+        submit.BackgroundColor3 = Color3.fromRGB(245, 124, 0)
+        submit.Text = "VERIFY KEY"
+        submit.TextColor3 = Color3.fromRGB(255, 255, 255)
+        submit.TextSize = 13
+        submit.Font = Enum.Font.GothamBold
+        submit.AutoButtonColor = false
+        submit.Parent = frame
+        Instance.new("UICorner", submit).CornerRadius = UDim.new(0, 8)
+
+        if _isMobile then
+            task.wait(0.3)
+            input:CaptureFocus()
+        end
+
+        local done = false
+
+        submit.MouseButton1Click:Connect(function()
+            if done then return end
+            local key = input.Text:gsub("%s", ""):upper()
+            if #key < 4 then
+                status.Text = "Key too short"
+                status.TextColor3 = Color3.fromRGB(255, 80, 80)
+                return
+            end
+            status.Text = "Verifying..."
+            status.TextColor3 = Color3.fromRGB(220, 200, 100)
+            input:ReleaseFocus()
+
+            local parsed = requestVerify(key)
+            if not parsed then
+                status.Text = "Connection failed — check internet"
+                status.TextColor3 = Color3.fromRGB(255, 80, 80)
+                return
+            end
+            if parsed.ok then
+                done = true
+                status.Text = parsed.admin and "✓ ADMIN ACCESS" or "✓ VERIFIED"
+                status.TextColor3 = Color3.fromRGB(100, 255, 100)
+                task.wait(0.4)
+                gui:Destroy()
+            else
+                status.Text = parsed.error or "Invalid key"
+                status.TextColor3 = Color3.fromRGB(255, 80, 80)
+            end
+        end)
+
+        while not done do task.wait(0.1) end
+    end
+end
 
 -- ======================== SERVICES ========================
 local Players = game:GetService("Players")
@@ -97,7 +256,7 @@ local VIS_CHECK_INTERVAL = 0.2
 local AUTO_FIRE_CHECK = 0.05
 local FOV_REFERENCE_HEIGHT = 1080
 
--- ======================== THEME COLORS ========================
+-- ======================== THEME ========================
 local Theme = {
     Bg = Color3.fromRGB(28, 24, 21),
     Panel = Color3.fromRGB(36, 31, 27),
@@ -144,7 +303,7 @@ MainStroke.Thickness = 1
 MainStroke.Transparency = 0.35
 MainStroke.Parent = MainFrame
 
--- ======================== TOP BAR ========================
+-- TOP BAR
 local TitleBar = Instance.new("Frame")
 TitleBar.Size = UDim2.new(1, 0, 0, 38)
 TitleBar.BackgroundTransparency = 1
@@ -161,7 +320,6 @@ HubTitle.Font = Enum.Font.GothamBold
 HubTitle.TextXAlignment = Enum.TextXAlignment.Left
 HubTitle.Parent = TitleBar
 
--- Search bar
 local SearchFrame = Instance.new("Frame")
 SearchFrame.Size = UDim2.new(0, 190, 0, 24)
 SearchFrame.Position = UDim2.new(0.5, -60, 0.5, -12)
@@ -169,7 +327,6 @@ SearchFrame.BackgroundColor3 = Theme.Panel
 SearchFrame.BorderSizePixel = 0
 SearchFrame.Parent = TitleBar
 Instance.new("UICorner", SearchFrame).CornerRadius = UDim.new(0, 5)
-
 local SearchStroke = Instance.new("UIStroke")
 SearchStroke.Color = Theme.Border
 SearchStroke.Thickness = 1
@@ -223,7 +380,7 @@ CloseBtn.AutoButtonColor = false
 CloseBtn.Parent = TitleBar
 Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
 
--- ======================== SIDEBAR ========================
+-- SIDEBAR
 local Sidebar = Instance.new("Frame")
 Sidebar.Size = UDim2.new(0, 108, 1, -46)
 Sidebar.Position = UDim2.new(0, 8, 0, 40)
@@ -232,7 +389,6 @@ Sidebar.BackgroundTransparency = 0.25
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = MainFrame
 Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 6)
-
 local SidebarStroke = Instance.new("UIStroke")
 SidebarStroke.Color = Theme.Border
 SidebarStroke.Thickness = 1
@@ -250,7 +406,7 @@ SidebarPad.PaddingLeft = UDim.new(0, 4)
 SidebarPad.PaddingRight = UDim.new(0, 4)
 SidebarPad.Parent = Sidebar
 
--- ======================== CONTENT AREA ========================
+-- CONTENT AREA
 local ContentArea = Instance.new("Frame")
 ContentArea.Size = UDim2.new(1, -124, 1, -46)
 ContentArea.Position = UDim2.new(0, 116, 0, 40)
@@ -259,14 +415,13 @@ ContentArea.BackgroundTransparency = 0.2
 ContentArea.BorderSizePixel = 0
 ContentArea.Parent = MainFrame
 Instance.new("UICorner", ContentArea).CornerRadius = UDim.new(0, 6)
-
 local ContentStroke = Instance.new("UIStroke")
 ContentStroke.Color = Theme.Border
 ContentStroke.Thickness = 1
 ContentStroke.Transparency = 0.55
 ContentStroke.Parent = ContentArea
 
--- ======================== TABS ========================
+-- TABS
 local tabs = {}
 local allSearchableFrames = {}
 
@@ -330,7 +485,7 @@ tabs["Combat"].content.Visible = true
 tabs["Combat"].button.BackgroundColor3 = Theme.AccentDim
 tabs["Combat"].button.TextColor3 = Theme.Accent
 
--- ======================== TOGGLE BTN ========================
+-- TOGGLE BTN
 local ToggleBtn = Instance.new("TextButton")
 ToggleBtn.Size = UDim2.new(0, 96, 0, 34)
 ToggleBtn.Position = UDim2.new(0.5, -48, 0, 40)
@@ -351,7 +506,7 @@ ToggleStroke.Thickness = 1
 ToggleStroke.Transparency = 0.4
 ToggleStroke.Parent = ToggleBtn
 
--- ======================== FPS / MS ========================
+-- FPS/MS
 local InfoPanel = Instance.new("Frame")
 InfoPanel.Size = UDim2.new(0, 170, 0, 26)
 InfoPanel.Position = UDim2.new(1, -180, 0, 10)
@@ -371,7 +526,7 @@ InfoLabel.Font = Enum.Font.GothamBold
 InfoLabel.TextXAlignment = Enum.TextXAlignment.Center
 InfoLabel.Parent = InfoPanel
 
--- ======================== UI HELPERS ========================
+-- UI HELPERS
 local toggleSetters = {}
 local sliderSetters = {}
 local dropdownSetters = {}
@@ -750,7 +905,7 @@ local function MakeKeybind(parent, name, defaultKey, callback)
     return Btn
 end
 
--- ======================== SEARCH FILTER ========================
+-- SEARCH FILTER
 SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
     local q = SearchBox.Text:lower():gsub("%s+", "")
     if q == "" then
@@ -774,7 +929,7 @@ SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
     end
 end)
 
--- ======================== TAB CONTENTS ========================
+-- TAB CONTENT
 MakeSection(combatTab, "Combat / Aimbot")
 MakeItem(combatTab, "Aimbot Enabled", "", Config.Aimbot.Enabled, function(v) Config.Aimbot.Enabled = v end)
 MakeSlider(combatTab, "FOV Radius", "", 20, 1500, Config.Aimbot.FOV, function(v) Config.Aimbot.FOV = v end)
@@ -833,7 +988,7 @@ MakeKeybind(settingsTab, "ESP Toggle Key", Config.Extra.ESPKeybind, function(kc)
 MakeKeybind(settingsTab, "Aimbot Toggle Key", Config.Extra.AimbotKeybind, function(kc) Config.Extra.AimbotKeybind = kc end)
 MakeKeybind(settingsTab, "Silent Toggle Key", Config.Extra.SilentKeybind, function(kc) Config.Extra.SilentKeybind = kc end)
 
--- ======================== CONFIG SAVE/LOAD ========================
+-- CONFIG
 local selectedSlot = "Slot 1"
 MakeSection(settingsTab, "Settings / Config (3 Slot)")
 MakeDropdown(settingsTab, "Config Slot", "", {"Slot 1", "Slot 2", "Slot 3"}, "Slot 1", function(v) selectedSlot = v end)
@@ -910,14 +1065,14 @@ end
 MakeButton(settingsTab, "💾 Save Config", function()
     if not hasFileIO then return end
     local slotNum = string.match(selectedSlot, "%d+")
-    local fileName = "moon_v15_slot" .. slotNum .. ".json"
+    local fileName = "moon_v16_slot" .. slotNum .. ".json"
     pcall(function() writefile(fileName, HttpService:JSONEncode(encodeConfig())) end)
 end)
 
 MakeButton(settingsTab, "📂 Load Config", function()
     if not hasFileIO then return end
     local slotNum = string.match(selectedSlot, "%d+")
-    local fileName = "moon_v15_slot" .. slotNum .. ".json"
+    local fileName = "moon_v16_slot" .. slotNum .. ".json"
     if not isfile(fileName) then return end
     pcall(function()
         decodeConfig(HttpService:JSONDecode(readfile(fileName)))
@@ -925,13 +1080,13 @@ MakeButton(settingsTab, "📂 Load Config", function()
     end)
 end)
 
--- ======================== INFO TAB ========================
+-- INFO TAB
 MakeSection(infoTab, "System / Info")
 local sysLbl = Instance.new("TextLabel")
 sysLbl.Size = UDim2.new(1, 0, 0, 130)
 sysLbl.BackgroundColor3 = Theme.Row
 sysLbl.BackgroundTransparency = 0.35
-sysLbl.Text = "Moon v15 — Angel Hub Style\n" ..
+sysLbl.Text = "Moon v16 — Key + Angel Hub Style\n" ..
     "Drawing: " .. (hasDrawing and "✓" or "✗") .. "\n" ..
     "Hook: " .. (hasHook and "✓" or "✗") .. "\n" ..
     "checkcaller: " .. (hasCheckCaller and "✓" or "✗") .. "\n" ..
@@ -945,7 +1100,7 @@ sysLbl.TextWrapped = true
 sysLbl.Parent = infoTab
 Instance.new("UICorner", sysLbl).CornerRadius = UDim.new(0, 4)
 
--- ======================== DRAG ========================
+-- DRAG
 local dragStart, startPos
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -1003,7 +1158,7 @@ CloseBtn.MouseButton1Click:Connect(function()
     ToggleBtn.Visible = true
 end)
 
--- ======================== HELPERS ========================
+-- HELPERS
 local function getCam() return Workspace.CurrentCamera end
 local function sameTeam(player, checkEnabled)
     if not checkEnabled then return false end
@@ -1057,7 +1212,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
     end
 end)
 
--- ======================== CHARACTER CACHE ========================
+-- CHARACTER CACHE
 local partsCache = {}
 local function refreshParts(player)
     local char = player.Character
@@ -1086,7 +1241,7 @@ end
 for _, p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
 Players.PlayerAdded:Connect(watchPlayer)
 
--- ======================== 360 SPIN ========================
+-- 360 SPIN
 local spinAngle = 0
 local spinActive = false
 local spinHRP = nil
@@ -1123,7 +1278,7 @@ RunService.RenderStepped:Connect(function(dt)
     spinHRP.CFrame = CFrame.new(spinHRP.Position) * CFrame.Angles(0, spinAngle, 0)
 end)
 
--- ======================== PHOTO-STYLE ESP ========================
+-- PHOTO-STYLE ESP
 local ESPData = {}
 
 local function cleanupESP(player)
@@ -1132,7 +1287,6 @@ local function cleanupESP(player)
     if d.hl then pcall(function() d.hl:Destroy() end) end
     if d.bb then pcall(function() d.bb:Destroy() end) end
     if d.healthGui then pcall(function() d.healthGui:Destroy() end) end
-    -- Drawing cleanup
     for _, key in ipairs({"box", "hBg", "hFill", "name", "bottomBar", "bottomBg", "tracer"}) do
         if d[key] then pcall(function() d[key]:Remove() end) end
     end
@@ -1145,7 +1299,6 @@ local function createESP(player, char, head, hrp, hum)
         lastDist = -1, lastPct = -1, lastVisCheck = 0, cachedVisible = false
     }
 
-    -- Optional Highlight
     local hl = Instance.new("Highlight")
     hl.Name = "MoonESP_HL"
     hl.Adornee = char
@@ -1158,7 +1311,6 @@ local function createESP(player, char, head, hrp, hum)
     hl.Parent = char
     d.hl = hl
 
-    -- Fallback Billboard if no Drawing
     if not hasDrawing then
         local bb = Instance.new("BillboardGui")
         bb.Name = "MoonESP_BB"
@@ -1182,7 +1334,6 @@ local function createESP(player, char, head, hrp, hum)
         nameLbl.Parent = bb
         d.nameLbl = nameLbl
     else
-        -- PHOTO STYLE DRAWING OBJECTS
         local box = Drawing.new("Square")
         box.Thickness = 1.5
         box.Filled = false
@@ -1357,7 +1508,6 @@ RunService.Heartbeat:Connect(function(dt)
         if width < 6 then width = 6 end
         local boxPos = Vector2.new(topPos.X - width / 2, topPos.Y)
 
-        -- Visibility check (throttled)
         local visColor = Config.ESP.BoxColor
         if Config.ESP.VisibilityCheck then
             if now - d.lastVisCheck >= VIS_CHECK_INTERVAL then
@@ -1372,7 +1522,6 @@ RunService.Heartbeat:Connect(function(dt)
         end
 
         if hasDrawing and d.box then
-            -- RED THIN BOX
             d.box.Visible = Config.ESP.Box
             if Config.ESP.Box then
                 d.box.Color = visColor
@@ -1380,7 +1529,6 @@ RunService.Heartbeat:Connect(function(dt)
                 d.box.Position = boxPos
             end
 
-            -- LEFT VERTICAL GREEN HEALTH BAR
             d.hBg.Visible = Config.ESP.Health
             d.hFill.Visible = Config.ESP.Health
             if Config.ESP.Health then
@@ -1395,14 +1543,12 @@ RunService.Heartbeat:Connect(function(dt)
                 d.hFill.Position = Vector2.new(barX, boxPos.Y + height * (1 - pct))
             end
 
-            -- NAME ABOVE
             d.name.Visible = Config.ESP.Name
             if Config.ESP.Name then
                 d.name.Text = player.Name
                 d.name.Position = Vector2.new(topPos.X, boxPos.Y - 16)
             end
 
-            -- BOTTOM WHITE BAR + DISTANCE
             local bottomOn = Config.ESP.Distance
             d.bottomBg.Visible = bottomOn
             d.bottomBar.Visible = bottomOn
@@ -1418,7 +1564,6 @@ RunService.Heartbeat:Connect(function(dt)
                 d.bottomBar.Position = Vector2.new(bx + 1, by + 1)
             end
 
-            -- FAINT TRACER BELOW
             d.tracer.Visible = Config.ESP.Tracer or false
             if d.tracer.Visible then
                 d.tracer.Color = visColor
@@ -1426,7 +1571,6 @@ RunService.Heartbeat:Connect(function(dt)
                 d.tracer.To = Vector2.new(topPos.X, cam.ViewportSize.Y)
             end
         else
-            -- Fallback Billboard
             if d.bb then
                 d.bb.Enabled = true
                 if d.nameLbl then
@@ -1684,7 +1828,7 @@ task.spawn(function()
     end
 end)
 
--- ======================== FOV VISUALS ========================
+-- FOV VISUALS
 local FOV = {}
 local FOV_timer = 0
 if hasDrawing then
@@ -1769,5 +1913,5 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 -- BOOT
-print("[destroyerr666 Advanced Code Creator] MOON v15 READY ✓")
+print("[destroyerr666 Advanced Code Creator] MOON v16 (KEY + HUB) READY ✓")
 -- ======================== SCRIPT SONU ========================
