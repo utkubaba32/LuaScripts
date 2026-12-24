@@ -6,7 +6,7 @@
 -- ======================== KEY CHECK (BLOCKING) ========================
 do
     local KEY_SERVER = "https://utkubaba43.pythonanywhere.com/verify"
-    local GET_KEY_URL = "https://loot-link.com/s?daPuYZBb"
+    local GET_KEY_URL = "https://lootdest.org/s?YbYybyxQ"
 
     local _Players = game:GetService("Players")
     local _LP = _Players.LocalPlayer
